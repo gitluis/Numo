@@ -1,0 +1,109 @@
+# CLAUDE.md
+
+Read this file and [CONTRIBUTING.md](CONTRIBUTING.md) at the start of every session.
+
+Current version: none yet. The first versioned PR (the foundation shell) takes v0.1.0.
+
+## §0 Claude-only rules (read first)
+
+**Go and approval**
+- Show the plan and wait for @gitluis's go before implementing anything.
+- Create an issue or a PR (drafts included) only on @gitluis's go. Typing a skill is the go for what that skill does.
+- Only @gitluis approves a merge. An approval given in chat is recorded in a PR comment (who, date, exact words, session link) before merging.
+- Tick a checklist item only after a passing test, and write how: `Done: <how>`.
+- Issues found while working are proposed in one PR comment and filed only on a go.
+- @gitluis's decisions are final. They override this file, CONTRIBUTING.md and every other doc.
+
+**Branches**
+- Never use random or auto-generated names (such as `claude/<adjective>-<name>-<id>`). If one slips through, stop and tell @gitluis.
+- To work on an open PR, check out its branch. New work branches from the latest master.
+- Never force-push a branch that has a PR.
+- Until GitHub rulesets can be turned on, these rules are enforced by process: nothing reaches master except through a PR @gitluis approves.
+
+**Commits, descriptions and comments**
+- Claude stays the commit author, with a `Claude-Session:` trailer. No `Co-Authored-By`.
+- PR descriptions, issue bodies and comments end with `Session: <link>`, or a `Sessions:` list, oldest first.
+- Never add "Generated with Claude Code" or any other Claude attribution. `.claude/settings.json` turns Claude Code's off.
+- Write issue and PR numbers as linked `#N`.
+
+**Images**
+- Design boards go under *Design* in the PR that carries the solution, never in issues. Build screenshots go under *Behavior*.
+- Images live on the `design-images` branch (created when the first PR needs it), one folder per issue, linked by commit SHA. Only agreed boards, compressed, each checked for real data before committing.
+
+**Skills** (in `.claude/skills/`)
+- `/new-issue` files one issue. `/draft-pr` opens one draft PR. `/review-qa` reviews, tests and, when @gitluis runs it without `--no-merge`, merges one ready PR.
+- The assignee is the GitHub account the session acts as.
+
+**Planning records**
+- Every new issue or PR gets a record in the Roadmap and the Merge plan as soon as it's filed or opened. Their links are in the project instructions, not in this repo.
+
+## §1 What Finance is
+
+Finance (a stand-in name) is a private personal finance dashboard that runs in a desktop browser. It reads bank CSV exports and shows cash flow, spending, balances, budgets, savings buckets and debt payoff. The user's data never leaves the browser.
+
+Pages built: none yet. The design is the Clarity design. It gets written into `docs/DESIGN.md` once it's fully decided.
+
+## §2 Tech stack
+
+To be decided before the foundation shell. This section lists every layer, every pinned library with its SRI hash, and the product-level "never" decisions.
+
+Decided so far:
+- No AI features.
+- Desktop only, light theme only, English only. No phone layouts, no translations.
+
+## §3 Project structure
+
+```
+/
+├── README.md           What the app is, and its license
+├── LICENSE.txt         PolyForm Noncommercial 1.0.0, with the Required Notice
+├── CLAUDE.md           This file
+├── CONTRIBUTING.md     How work moves: issues, branches, PRs, approvals, versions
+├── CHANGELOG.md        Every change; versions for app changes, dated entries otherwise
+├── .claude/            Claude Code settings and skills
+├── .github/            Issue forms, PR template, workflows
+└── tools/              Maintainer scripts and checks, not part of the app
+```
+
+The app's files, page slots and load order are added here with the foundation shell.
+
+## §4 Core rules
+
+- Money is whole cents. Round once, at display.
+- Derived numbers are never stored. They're computed from transactions.
+- No hard-coded figures that come from input data.
+- Nothing leaves the browser: no uploads, no runtime network calls beyond the app's own files.
+- Privacy by default: store nothing identifying beyond what the user imported.
+- No bank names anywhere: code, samples, docs. Say "bank".
+- Storage names are generic, never the app's name, so a rename touches no saved data.
+
+## §5 Coding standards
+
+Added with the tech stack (§2).
+
+## §6 Naming conventions
+
+- Storage names: generic, never the app's name.
+- Branches, issues and PRs: see CONTRIBUTING.md.
+
+## §7 What NOT to do
+
+- No real personal data or figures anywhere in the repo, in any form, including metadata about them (which accounts or periods exist). Treat every commit as public.
+- No served file named like a tracker (ad blockers block it).
+- No unsourced numbers.
+- No new storage without updating the "Start over" path that erases it.
+- Never name earlier projects in the repo, its docs or code.
+
+## §8 Testing
+
+Run before opening a PR and after every new commit:
+
+```
+python3 tools/check_tag_versions.py
+```
+
+Report honestly, including what wasn't verified.
+
+## §9 Changelog discipline
+
+See [CONTRIBUTING.md §7](CONTRIBUTING.md#7-versions-and-the-changelog).

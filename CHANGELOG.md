@@ -1,0 +1,10 @@
+# Changelog
+
+Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## YYYY-MM-DD · #N
+
+- Set up how work moves through the repo: CLAUDE.md, CONTRIBUTING.md, this changelog and a .gitignore safety net for real bank files.
+- Added Bug, Feature and Task issue forms and the pull request template.
+- Added the tag-versions workflow, its script and a check for the script.
+- Added the Claude Code skills /new-issue, /draft-pr and /review-qa.
