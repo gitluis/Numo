@@ -48,8 +48,8 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 | Layer | Technology | Notes |
 |---|---|---|
 | App | Plain HTML, CSS and JavaScript (ES modules) | No build step, no framework. Static files served as they are. |
-| CSV parsing | PapaParse | From a CDN, pinned to an exact version with an SRI hash. |
-| Charts | Chart.js | From a CDN, pinned to an exact version with an SRI hash. |
+| CSV parsing | PapaParse | From cdnjs, pinned to an exact version with an SRI hash. |
+| Charts | Chart.js | From cdnjs, pinned to an exact version with an SRI hash. |
 | Dates and numbers | The browser's built-in `Intl` and `Date` | No date library. Dates are stored as `YYYY-MM-DD`. |
 | Storage | IndexedDB | The working copy of the user's data. |
 | Type checking | JSDoc type hints, checked by the TypeScript compiler | Runs with the tests only. The app's files stay plain JavaScript. |
@@ -57,7 +57,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 | Browser tests | Playwright | Every page, on synthetic sample data. |
 | Local run | `python3 -m http.server 8000` | ES modules need a server. |
 
-**Pinned libraries.** Each CDN script is listed here with its exact version, URL and SRI hash once the foundation shell adds it. Bump one deliberately, in its own PR, and recompute the hash.
+**Pinned libraries.** cdnjs is the only outside host. Each script from it is listed here with its exact version, URL and SRI hash once the foundation shell adds it. Bump one deliberately, in its own PR, and recompute the hash.
 
 **Browsers.** Chrome, Edge and Safari on desktop. Safari can't save to a folder on the computer, so there the app runs on browser storage only and says so.
 
@@ -91,6 +91,15 @@ The app's files, page slots and load order are added here with the foundation sh
 - Privacy by default: store nothing identifying beyond what the user imported.
 - No bank names anywhere: code, samples, docs. Say "bank".
 - Storage names are generic, never the app's name, so a rename touches no saved data.
+
+### Security
+
+- **Escape everything from data.** A transaction description is untrusted text. It reaches the page through `escapeHtml()` or `textContent`, never as raw HTML.
+- **Content Security Policy,** set in the page itself so it holds locally and when hosted: no inline scripts or handlers, scripts only from the app and cdnjs, and `connect-src 'none'` so no code on the page can send data anywhere.
+- **One outside host:** cdnjs, for the pinned libraries, each with an SRI hash and `crossorigin="anonymous"`. No analytics, no cookies, no outside images or fonts.
+- **Proof:** a browser test fails when any page requests anything beyond the app's own files and cdnjs.
+- **When hosted,** response headers also forbid framing by other sites and send no referrer.
+- **Saved data isn't encrypted,** and the app has no sign-in. The computer's own login and disk encryption protect it. Don't add either without @gitluis's go.
 
 ## §5 Coding standards
 
