@@ -45,11 +45,26 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 
 ## §2 Tech stack
 
-To be decided before the foundation shell. This section lists every layer, every pinned library with its SRI hash, and the product-level "never" decisions.
+| Layer | Technology | Notes |
+|---|---|---|
+| App | Plain HTML, CSS and JavaScript (ES modules) | No build step, no framework. Static files served as they are. |
+| CSV parsing | PapaParse | From a CDN, pinned to an exact version with an SRI hash. |
+| Charts | Chart.js | From a CDN, pinned to an exact version with an SRI hash. |
+| Dates and numbers | The browser's built-in `Intl` and `Date` | No date library. Dates are stored as `YYYY-MM-DD`. |
+| Storage | IndexedDB | The working copy of the user's data. |
+| Type checking | JSDoc type hints, checked by the TypeScript compiler | Runs with the tests only. The app's files stay plain JavaScript. |
+| Logic tests | Node's built-in test runner | Pure calculations, on synthetic data. |
+| Browser tests | Playwright | Every page, on synthetic sample data. |
+| Local run | `python3 -m http.server 8000` | ES modules need a server. |
 
-Decided so far:
+**Pinned libraries.** Each CDN script is listed here with its exact version, URL and SRI hash once the foundation shell adds it. Bump one deliberately, in its own PR, and recompute the hash.
+
+**Browsers.** Chrome, Edge and Safari on desktop. Safari can't save to a folder on the computer, so there the app runs on browser storage only and says so.
+
+**Never.**
 - No AI features.
-- Desktop only, light theme only, English only. No phone layouts, no translations.
+- No phone layouts, no dark theme, no translations: desktop only, light theme only, English only.
+- No build step, bundler or framework.
 
 ## §3 Project structure
 
@@ -72,14 +87,20 @@ The app's files, page slots and load order are added here with the foundation sh
 - Money is whole cents. Round once, at display.
 - Derived numbers are never stored. They're computed from transactions.
 - No hard-coded figures that come from input data.
-- Nothing leaves the browser: no uploads, no runtime network calls beyond the app's own files.
+- Nothing leaves the browser: no uploads, no runtime network calls beyond the app's own files and its pinned CDN libraries.
 - Privacy by default: store nothing identifying beyond what the user imported.
 - No bank names anywhere: code, samples, docs. Say "bank".
 - Storage names are generic, never the app's name, so a rename touches no saved data.
 
 ## §5 Coding standards
 
-Added with the tech stack (§2).
+- Every file starts with `// @ts-check`, and every function that takes or returns money says so in its JSDoc types. Cents and dollars are never the same type.
+- Build HTML with template literals, and pass every value that came from data through `escapeHtml()`.
+- Wire events with `addEventListener`. No inline handlers, no `eval`, no `new Function`: the Content Security Policy forbids them.
+- Read and write storage only through the storage layer's functions, never IndexedDB directly from a page.
+- Draw charts after the page's HTML is in the document.
+- No hard-coded colours: CSS variables only.
+- Pure calculations live apart from the pages, so Node can test them without a browser.
 
 ## §6 Naming conventions
 
