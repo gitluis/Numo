@@ -101,6 +101,18 @@ The app's files, page slots and load order are added here with the foundation sh
 - **When hosted,** response headers also forbid framing by other sites and send no referrer.
 - **Saved data isn't encrypted,** and the app has no sign-in. The computer's own login and disk encryption protect it. Don't add either without @gitluis's go.
 
+### Storage
+
+- **One database:** IndexedDB, with a generic name and one store per table in the data model. Pages reach it only through the storage layer.
+- **Every record** has a stable ID that never changes and a last-updated date and time.
+- **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
+- **Schema changes:** the database has a numbered schema version. Every change to its shape ships a migration with a test, and the app saves a backup before a migration runs.
+- **Backup:** in Chrome and Edge, a folder the user picks once, written after every change: the current file plus one copy per day for the last 7 days. In Safari, a Download backup button and a reminder every 3 days.
+- **The backup file** is plain JSON and records its schema version.
+- **Restore replaces everything,** after showing what the file holds and asking to confirm. It never merges.
+- **Start over** erases every store and forgets the folder, through one code path. A new store is added to that path in the same PR.
+- The app asks the browser to keep its storage (`navigator.storage.persist()`).
+
 ## §5 Coding standards
 
 - Every file starts with `// @ts-check`, and every function that takes or returns money says so in its JSDoc types. Cents and dollars are never the same type.
