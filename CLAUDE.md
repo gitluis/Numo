@@ -37,9 +37,9 @@ Current version: none yet. The first versioned PR (the foundation shell) takes v
 **Planning records**
 - Every new issue or PR gets a record in the Roadmap and the Merge plan as soon as it's filed or opened. Their links are in the project instructions, not in this repo.
 
-## §1 What Finance is
+## §1 What Numo is
 
-Finance (a stand-in name) is a private personal finance dashboard that runs in a desktop browser. It reads bank CSV exports and shows cash flow, spending, balances, budgets, savings buckets and debt payoff. The user's data never leaves the browser.
+Numo is a private personal finance dashboard that runs in a desktop browser. It reads bank CSV exports and shows cash flow, spending, balances, budgets, savings buckets and debt payoff. The user's data never leaves the browser.
 
 Pages built: none yet. The design is the Clarity design. It gets written into `docs/DESIGN.md` once it's fully decided.
 
