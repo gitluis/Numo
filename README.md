@@ -2,7 +2,7 @@
 
 A private personal finance dashboard that runs in a desktop browser. Your data is locked on your own devices before it syncs, so the server only ever stores data it can't read.
 
-This repository is private and a work in progress.
+A work in progress.
 
 ## License
 
