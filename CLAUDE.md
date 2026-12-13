@@ -122,7 +122,7 @@ The app's files, the Worker's code, page slots and load order are added here wit
 - **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
 - **Schema changes:** the database has a numbered schema version. Every change to its shape ships a migration with a test, and the app saves a backup before a migration runs.
 - **Backup:** a Download backup button, the same in every browser, and a reminder every 3 days until sync ships. With sync, the Worker also offers a signed-in export of the locked data, so a scheduled tool can keep copies outside Cloudflare.
-- **The backup file** is plain JSON and records its schema version.
+- **The backup file** records its schema version. Once sync ships, it is locked with the data key, like the synced copy, and opens only with the passkey or the recovery code. Until then it is plain JSON.
 - **Restore replaces everything,** after showing what the file holds and asking to confirm. It never merges.
 - **Start over** erases every store on the device through one code path. A new store is added to that path in the same PR. It never touches the synced copy: erasing that is a separate action, with its own confirmation, once sync ships.
 - The app asks the browser to keep its storage (`navigator.storage.persist()`).
