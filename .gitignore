@@ -15,6 +15,10 @@
 *-export*.json
 *-backup*.json
 
+# Cloudflare Workers: local secrets and build output
+.dev.vars*
+.wrangler/
+
 # Scratch, local and OS files
 scratch/
 *.local.*

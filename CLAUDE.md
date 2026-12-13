@@ -2,7 +2,7 @@
 
 Read this file and [CONTRIBUTING.md](CONTRIBUTING.md) at the start of every session.
 
-Current version: none yet. The first versioned PR (the foundation shell) takes v0.1.0.
+Current version: none yet. The first versioned PR takes v0.1.0.
 
 ## §0 Claude-only rules (read first)
 
@@ -39,7 +39,9 @@ Current version: none yet. The first versioned PR (the foundation shell) takes v
 
 ## §1 What Numo is
 
-Numo is a private personal finance dashboard that runs in a desktop browser. It reads bank CSV exports and shows cash flow, spending, balances, budgets, savings buckets and debt payoff. The user's data never leaves the browser.
+Numo is a private personal finance dashboard used from a desktop browser, with a simpler phone version, a Home Screen web app, planned. It brings in bank data and shows cash flow, spending, balances, budgets, savings buckets and debt payoff.
+
+Data is locked on the user's own devices before it leaves them. The server stores only what it cannot read, and all the math runs on the devices. Each person runs their own copy, for one user, in their own Cloudflare account.
 
 Pages built: none yet. The design is the Clarity design. It gets written into `docs/DESIGN.md` once it's fully decided.
 
@@ -51,19 +53,24 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 | CSV parsing | PapaParse | From cdnjs, pinned to an exact version with an SRI hash. |
 | Charts | Chart.js | From cdnjs, pinned to an exact version with an SRI hash. |
 | Dates and numbers | The browser's built-in `Intl` and `Date` | No date library. Dates are stored as `YYYY-MM-DD`. |
-| Storage | IndexedDB | The working copy of the user's data. |
+| Storage | IndexedDB | The working copy of the user's data, on each device. |
+| Hosting | Cloudflare Workers | Production at `numodash.com`. Serves the app's files; later also a small API for sign-in and sync. |
+| Server storage | Cloudflare D1 | Holds only data locked on the devices, and wrapped keys. Arrives with sync. |
+| Encryption | The browser's Web Crypto API | No crypto library. |
+| Sign-in | Passkeys (WebAuthn) with the PRF extension | The passkey unlocks the data key. Needs iOS 18.4 or macOS 15 and later. Arrives with sync. |
 | Type checking | JSDoc type hints, checked by the TypeScript compiler | Runs with the tests only. The app's files stay plain JavaScript. |
 | Logic tests | Node's built-in test runner | Pure calculations, on synthetic data. |
 | Browser tests | Playwright | Every page, on synthetic sample data. |
 | Local run | `python3 -m http.server 8000` | ES modules need a server. |
 
-**Pinned libraries.** cdnjs is the only outside host. Each script from it is listed here with its exact version, URL and SRI hash once the foundation shell adds it. Bump one deliberately, in its own PR, and recompute the hash.
+**Pinned libraries.** cdnjs is the only outside host. Each script from it is listed here with its exact version, URL and SRI hash once the first Accounts PR adds it. Bump one deliberately, in its own PR, and recompute the hash.
 
-**Browsers.** Chrome, Edge and Safari on desktop. Safari can't save to a folder on the computer, so there the app runs on browser storage only and says so.
+**Browsers.** Chrome, Edge and Safari on desktop, and the same three on iPhone for the phone version. All three behave the same: the app uses no feature that only some of them have, such as access to a folder on the computer.
 
 **Never.**
 - No AI features.
-- No phone layouts, no dark theme, no translations: desktop only, light theme only, English only.
+- No phone layouts until the phone version is designed, no dark theme, no translations: light theme only, English only.
+- No native app: the phone version is a Home Screen web app.
 - No build step, bundler or framework.
 
 ## §3 Project structure
@@ -80,14 +87,17 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 └── tools/              Maintainer scripts and checks, not part of the app
 ```
 
-The app's files, page slots and load order are added here with the foundation shell.
+The app's files, the Worker's code, page slots and load order are added here with the first Accounts PR.
 
 ## §4 Core rules
 
 - Money is whole cents. Round once, at display.
 - Derived numbers are never stored. They're computed from transactions.
 - No hard-coded figures that come from input data.
-- Nothing leaves the browser: no uploads, no runtime network calls beyond the app's own files and its pinned CDN libraries.
+- Data is locked on the device before it leaves. The server stores only locked data and wrapped keys, and never holds a key that opens them.
+- All money math, duplicate checks and pairing run on the devices, in one shared module, so every device shows the same numbers.
+- No runtime network calls beyond the app's own files, its pinned CDN libraries and its own Worker.
+- The repo holds nothing about anyone's personal setup: devices, passkey manager, backup places or accounts.
 - Privacy by default: store nothing identifying beyond what the user imported.
 - No bank names anywhere: code, samples, docs. Say "bank".
 - Storage names are generic, never the app's name, so a rename touches no saved data.
@@ -95,11 +105,15 @@ The app's files, page slots and load order are added here with the foundation sh
 ### Security
 
 - **Escape everything from data.** A transaction description is untrusted text. It reaches the page through `escapeHtml()` or `textContent`, never as raw HTML.
-- **Content Security Policy,** set in the page itself so it holds locally and when hosted: no inline scripts or handlers, scripts only from the app and cdnjs, and `connect-src 'none'` so no code on the page can send data anywhere.
+- **Content Security Policy,** set in the page itself so it holds locally and when hosted: no inline scripts or handlers, scripts only from the app and cdnjs, and `connect-src 'none'` so no code on the page can send data anywhere. When sync ships, it becomes `connect-src 'self'`: the app's own Worker and nothing else.
 - **One outside host:** cdnjs, for the pinned libraries, each with an SRI hash and `crossorigin="anonymous"`. No analytics, no cookies, no outside images or fonts.
-- **Proof:** a browser test fails when any page requests anything beyond the app's own files and cdnjs.
-- **When hosted,** response headers also forbid framing by other sites and send no referrer.
-- **Saved data isn't encrypted,** and the app has no sign-in. The computer's own login and disk encryption protect it. Don't add either without @gitluis's go.
+- **Proof:** a browser test fails when any page requests anything beyond the app's own files, its own Worker and cdnjs.
+- **When hosted,** response headers also forbid framing by other sites and send no referrer. Cloudflare Access sits in front of production and staging.
+- **Staging** (also development and testing) runs at `dev.numodash.com`, one `/pr-N` folder per PR, on synthetic data only. It stays on its own host, never in a folder of production's, because browsers share storage and passkeys by host.
+- **Encryption (with sync).** One random data key locks all synced data. It is wrapped by the user's passkey through the PRF extension, and again by a recovery code shown at setup. Only wrapped copies may be stored on the server. The data key is never sent unwrapped, logged, or put in Worker secrets, the repo or test fixtures.
+- **The bank download job** holds only a public key: it can lock new data, never unlock anything. It sees each batch in readable form only while locking it, and stores nothing readable.
+- **Secrets** (the bank aggregator's keys and tokens) are Worker secrets. Never in the repo, and never in a local file git doesn't ignore.
+- **Data in the browser** isn't encrypted. The device's own login and disk encryption protect it. Don't add that without @gitluis's go.
 
 ### Storage
 
@@ -107,10 +121,10 @@ The app's files, page slots and load order are added here with the foundation sh
 - **Every record** has a stable ID that never changes and a last-updated date and time.
 - **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
 - **Schema changes:** the database has a numbered schema version. Every change to its shape ships a migration with a test, and the app saves a backup before a migration runs.
-- **Backup:** in Chrome and Edge, a folder the user picks once, written after every change: the current file plus one copy per day for the last 7 days. In Safari, a Download backup button and a reminder every 3 days.
+- **Backup:** a Download backup button, the same in every browser, and a reminder every 3 days until sync ships. With sync, the Worker also offers a signed-in export of the locked data, so a scheduled tool can keep copies outside Cloudflare.
 - **The backup file** is plain JSON and records its schema version.
 - **Restore replaces everything,** after showing what the file holds and asking to confirm. It never merges.
-- **Start over** erases every store and forgets the folder, through one code path. A new store is added to that path in the same PR.
+- **Start over** erases every store on the device through one code path. A new store is added to that path in the same PR.
 - The app asks the browser to keep its storage (`navigator.storage.persist()`).
 
 ## §5 Coding standards
@@ -119,18 +133,20 @@ The app's files, page slots and load order are added here with the foundation sh
 - Build HTML with template literals, and pass every value that came from data through `escapeHtml()`.
 - Wire events with `addEventListener`. No inline handlers, no `eval`, no `new Function`: the Content Security Policy forbids them.
 - Read and write storage only through the storage layer's functions, never IndexedDB directly from a page.
+- Lock, unlock and handle keys only through the crypto layer. Nothing else touches a key.
 - Draw charts after the page's HTML is in the document.
 - No hard-coded colours: CSS variables only.
 - Pure calculations live apart from the pages, so Node can test them without a browser.
 
 ## §6 Naming conventions
 
-- Storage names: generic, never the app's name.
+- The app's name, Numo, lives in one constant. Storage names stay generic, never the app's name, so a rename touches no saved data.
 - Branches, issues and PRs: see CONTRIBUTING.md.
 
 ## §7 What NOT to do
 
 - No real personal data or figures anywhere in the repo, in any form, including metadata about them (which accounts or periods exist). Treat every commit as public.
+- No keys, tokens or secrets in the repo, not even in tests.
 - No served file named like a tracker (ad blockers block it).
 - No unsourced numbers.
 - No new storage without updating the "Start over" path that erases it.
