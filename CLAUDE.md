@@ -124,7 +124,7 @@ The app's files, the Worker's code, page slots and load order are added here wit
 - **Backup:** a Download backup button, the same in every browser, and a reminder every 3 days until sync ships. With sync, the Worker also offers a signed-in export of the locked data, so a scheduled tool can keep copies outside Cloudflare.
 - **The backup file** is plain JSON and records its schema version.
 - **Restore replaces everything,** after showing what the file holds and asking to confirm. It never merges.
-- **Start over** erases every store on the device through one code path. A new store is added to that path in the same PR.
+- **Start over** erases every store on the device through one code path. A new store is added to that path in the same PR. It never touches the synced copy: erasing that is a separate action, with its own confirmation, once sync ships.
 - The app asks the browser to keep its storage (`navigator.storage.persist()`).
 
 ## §5 Coding standards
