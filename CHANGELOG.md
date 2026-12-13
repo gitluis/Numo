@@ -8,3 +8,4 @@ Every change is listed here, newest first. App changes get a version; other chan
 - Added Bug, Feature and Task issue forms and the pull request template.
 - Added the tag-versions workflow, its script and a check for the script.
 - Added the Claude Code skills /new-issue, /draft-pr and /review-qa.
+- Renamed the app to Numo, and kept the Numo name and logo out of the license.

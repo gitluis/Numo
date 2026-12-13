@@ -78,7 +78,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ```
 /
 ├── README.md           What the app is, and its license
-├── LICENSE.txt         PolyForm Noncommercial 1.0.0, with the Required Notice
+├── LICENSE.txt         PolyForm Noncommercial 1.0.0, with the Required Notice and the name clause
 ├── CLAUDE.md           This file
 ├── CONTRIBUTING.md     How work moves: issues, branches, PRs, approvals, versions
 ├── CHANGELOG.md        Every change; versions for app changes, dated entries otherwise
