@@ -13,6 +13,17 @@ export function environmentOf(hostname) {
   return 'local';
 }
 
+/**
+ * The pull request a staging address serves, from its folder: /pr-9/ gives 9.
+ * Staging keeps one database per pull request, named from this number.
+ * @param {string} pathname
+ * @returns {number | null}
+ */
+export function pullRequestOf(pathname) {
+  const match = /^\/pr-([1-9][0-9]{0,5})(\/|$)/.exec(pathname);
+  return match ? Number(match[1]) : null;
+}
+
 /** @type {Record<Environment, string>} */
 export const ENVIRONMENT_LABEL = {
   production: '',

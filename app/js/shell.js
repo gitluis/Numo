@@ -18,10 +18,11 @@ const LOGO = `<svg class="brand-tile" viewBox="0 0 48 48" width="30" height="30"
 /**
  * Renders the app bar and an empty page column into the root element.
  * @param {HTMLElement} root
- * @param {{ active: string, environment: import('./environment.js').Environment }} options
+ * @param {{ active: string, environment: import('./environment.js').Environment, pullRequest: number | null }} options
  */
-export function renderShell(root, { active, environment }) {
-  const envLabel = ENVIRONMENT_LABEL[environment];
+export function renderShell(root, { active, environment, pullRequest }) {
+  const base = ENVIRONMENT_LABEL[environment];
+  const envLabel = base && environment === 'staging' && pullRequest !== null ? `${base} · PR ${pullRequest}` : base;
   const navLinks = NAV.map((item) => {
     const current = item.id === active;
     return `<a class="nav-link${current ? ' is-active' : ''}" href="#${escapeHtml(item.id)}"${current ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
