@@ -109,7 +109,7 @@ The app's files, the Worker's code, page slots and load order are added here wit
 - **One outside host:** cdnjs, for the pinned libraries, each with an SRI hash and `crossorigin="anonymous"`. No analytics, no cookies, no outside images or fonts.
 - **Proof:** a browser test fails when any page requests anything beyond the app's own files, its own Worker and cdnjs.
 - **When hosted,** response headers also forbid framing by other sites and send no referrer. Cloudflare Access sits in front of production and staging.
-- **Staging** (also development and testing) runs at `dev.numodash.com`, one `/pr-N` folder per PR, on synthetic data only. It stays on its own host, never in a folder of production's, because browsers share storage and passkeys by host.
+- **Staging** (also development and testing) runs at `dev.numodash.com`, one `/pr-N` folder per PR, on synthetic data only. Cloudflare builds a preview of each PR's branch, and a small router Worker on `dev.numodash.com` sends `/pr-N/` to it. Staging stays on its own host, never in a folder of production's, because browsers share storage and passkeys by host.
 - **Encryption (with sync).** One random data key locks all synced data. It is wrapped by the user's passkey through the PRF extension, and again by a recovery code shown at setup. Only wrapped copies may be stored on the server. The data key is never sent unwrapped, logged, or put in Worker secrets, the repo or test fixtures.
 - **The bank download job** holds only a public key: it can lock new data, never unlock anything. It sees each batch in readable form only while locking it, and stores nothing readable.
 - **Secrets** (the bank aggregator's keys and tokens) are Worker secrets. Never in the repo, and never in a local file git doesn't ignore.
@@ -118,6 +118,7 @@ The app's files, the Worker's code, page slots and load order are added here wit
 ### Storage
 
 - **One database:** IndexedDB, with a generic name and one store per table in the data model. Pages reach it only through the storage layer.
+- **On staging only,** each `/pr-N` folder keeps its own database, loaded from the shared synthetic sample dataset, with a Reset sample data button. All folders share one browser address, so this keeps one PR's schema changes, deletes or bugs out of another PR's data.
 - **Every record** has a stable ID that never changes and a last-updated date and time.
 - **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
 - **Schema changes:** the database has a numbered schema version. Every change to its shape ships a migration with a test, and the app saves a backup before a migration runs.
