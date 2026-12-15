@@ -107,14 +107,18 @@ When GitHub says a PR is out of date or conflicts:
 - No merge while a `Blocked by` issue is open, or before PRs ahead in the merge order.
 - Merge commits are titled `<PR title> (#N)`. GitHub closes the `Closes #N` issues and deletes the branch.
 
-**Enforcement.** The repo is private on GitHub Free, so rulesets can't be turned on yet. Until they can, everyone follows these rules by process. The rulesets to turn on then:
+**Enforcement.** GitHub rulesets enforce these rules. @gitluis turned them on on 2026-12-14. All are Active, and no one can bypass them, @gitluis included:
 
 | Ruleset | Target | Rules |
 |---|---|---|
-| Protect master | `master` | PR required (0 approvals), conversations resolved, no force-push, no deletion, no bypass |
+| Protect master | `master` | PR required (0 approvals), conversations resolved, no force-push, no deletion |
 | Version tags | tags `v*` | No deletion, no update or move, no force-push; creation allowed for the workflow |
-| Block auto-named branches | `claude/**/*` | Blocks auto-generated branch names |
-| design-images | `design-images` | No deletion, no force-push |
+| Block Claude from pushing random branches | `claude/**/*` | No creation, no force-push |
+| Protect design-images | `design-images` | No deletion, no force-push |
+
+- PRs need 0 approvals because GitHub doesn't let the owner approve his own PR; @gitluis's approval is recorded in a PR comment, as above.
+- Once the checks workflow is on master, Protect master also requires the `checks` status check to pass, from GitHub Actions, with the branch up to date with master.
+- Settings, General: automatically delete head branches is on.
 
 Any change to them is recorded here.
 

@@ -18,7 +18,7 @@ Current version: none yet. The first versioned PR takes v0.1.0.
 - Never use random or auto-generated names (such as `claude/<adjective>-<name>-<id>`). If one slips through, stop and tell @gitluis.
 - To work on an open PR, check out its branch. New work branches from the latest master.
 - Never force-push a branch that has a PR.
-- Until GitHub rulesets can be turned on, these rules are enforced by process: nothing reaches master except through a PR @gitluis approves.
+- GitHub rulesets enforce these rules (CONTRIBUTING.md §6): nothing reaches master except through a PR @gitluis approves, and `claude/` branches can't be created.
 
 **Commits, descriptions and comments**
 - Claude stays the commit author, with a `Claude-Session:` trailer. No `Co-Authored-By`.

@@ -9,3 +9,4 @@ Every change is listed here, newest first. App changes get a version; other chan
 - Added the tag-versions workflow, its script and a check for the script.
 - Added the Claude Code skills /new-issue, /draft-pr and /review-qa.
 - Renamed the app to Numo, and kept the Numo name and logo out of the license.
+- Recorded the GitHub rulesets now turned on for master, version tags and branch names.
