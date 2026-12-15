@@ -113,7 +113,9 @@ The app's files, the Worker's code, page slots and load order are added here wit
 - **Encryption (with sync).** One random data key locks all synced data. It is wrapped by the user's passkey through the PRF extension, and again by a recovery code shown at setup. Only wrapped copies may be stored on the server. The data key is never sent unwrapped, logged, or put in Worker secrets, the repo or test fixtures.
 - **The bank download job** holds only a public key: it can lock new data, never unlock anything. It sees each batch in readable form only while locking it, and stores nothing readable.
 - **Secrets** (the bank aggregator's keys and tokens) are Worker secrets. Never in the repo, and never in a local file git doesn't ignore.
-- **Data in the browser** isn't encrypted. The device's own login and disk encryption protect it. Don't add that without @gitluis's go.
+- **Data in the browser** is locked too, once sync ships, with the same data key. Each record is locked on its own; only its store, ID, last-updated time and deleted marker stay readable. Until sync ships there is no data key, so the device's own login and disk encryption protect it.
+- **Switching over,** the first time sync is set up: the key is made and the recovery code saved first; a locked copy of every record is written beside the old one and checked (it opens, the counts match); only then is the unlocked copy deleted. The backup taken before the switch is locked too, so no unlocked copy is made.
+- **Locking after a while unused:** Numo locks after 5, 10, 15 or 30 minutes with no key press, click, scroll or tap (10 by default), measured by the clock, in every open tab at once. Locking drops the unlocked key from memory and shows the Locked screen; saved work is never lost.
 
 ### Storage
 

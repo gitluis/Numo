@@ -10,3 +10,4 @@ Every change is listed here, newest first. App changes get a version; other chan
 - Added the Claude Code skills /new-issue, /draft-pr and /review-qa.
 - Renamed the app to Numo, and kept the Numo name and logo out of the license.
 - Recorded the GitHub rulesets now turned on for master, version tags and branch names.
+- Recorded that data stored in the browser is locked with the data key once sync ships, and that Numo locks after a while unused.
