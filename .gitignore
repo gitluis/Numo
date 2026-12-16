@@ -1,0 +1,30 @@
+# Safety net: real bank data never enters the repo.
+# Synthetic samples live in samples/ and are the only exception.
+*.csv
+*.tsv
+*.ofx
+*.qfx
+*.qif
+*.pdf
+*.xlsx
+*.xls
+!samples/**
+
+# The app's own exports and backups
+*.json.bak
+*-export*.json
+*-backup*.json
+
+# Cloudflare Workers: local secrets and build output
+.dev.vars*
+.wrangler/
+
+# Scratch, local and OS files
+scratch/
+*.local.*
+.env
+.env.*
+__pycache__/
+node_modules/
+.DS_Store
+Thumbs.db
