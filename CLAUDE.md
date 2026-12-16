@@ -84,6 +84,13 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ├── CHANGELOG.md        Every change; versions for app changes, dated entries otherwise
 ├── .claude/            Claude Code settings and skills
 ├── .github/            Issue forms, PR template, workflows
+├── package.json        Test tools only, pinned; the app has no dependencies
+├── package-lock.json   Locks the test tools
+├── tsconfig.json       Type-checks the JSDoc in plain .js files; emits nothing
+├── playwright.config.js  Browser tests in Chromium and WebKit
+├── tests/
+│   ├── unit/           Logic tests, Node's test runner
+│   └── browser/        Browser tests, Playwright
 └── tools/              Maintainer scripts and checks, not part of the app
 ```
 
@@ -160,8 +167,13 @@ The app's files, the Worker's code, page slots and load order are added here wit
 Run before opening a PR and after every new commit:
 
 ```
+npm ci
+npx playwright install chromium webkit
+npm test
 python3 tools/check_tag_versions.py
 ```
+
+`npm ci` and `npx playwright install` are needed once per checkout, and again when the tools' versions change. `npm test` runs the type check, the logic tests and the browser tests in Chromium and WebKit. The Checks workflow runs all of them on every pull request.
 
 Report honestly, including what wasn't verified.
 
