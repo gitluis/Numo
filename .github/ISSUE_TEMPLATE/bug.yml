@@ -1,0 +1,67 @@
+name: Bug
+description: Something in the app is wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "One problem per issue. Use example data only. The type label and priority are set when the issue is triaged."
+  - type: input
+    id: what
+    attributes:
+      label: What's wrong
+      description: The symptom you see, in one line.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where you saw it
+      description: "The app version (Settings → About), or PR #N for a draft."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered, from a known start.
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What goes wrong
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions
+      description: Browser, the date range and accounts selected, and whether it happens every time.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Synthetic data only.
+  - type: textarea
+    id: related
+    attributes:
+      label: Related issues
+      description: "Blocked by #N, Blocks #N, Related to #N, or None."
+      placeholder: None
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: "This issue contains no real bank data or personal information, such as amounts, a name, an address, an account number or a phone number. That applies to the text and to any screenshots."
+          required: true

@@ -1,0 +1,13 @@
+# Changelog
+
+Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 2026-12-15 · #2
+
+- Set up how work moves through the repo: CLAUDE.md, CONTRIBUTING.md, this changelog and a .gitignore safety net for real bank files.
+- Added Bug, Feature and Task issue forms and the pull request template.
+- Added the tag-versions workflow, its script and a check for the script.
+- Added the Claude Code skills /new-issue, /draft-pr and /review-qa.
+- Renamed the app to Numo, and kept the Numo name and logo out of the license.
+- Recorded the GitHub rulesets now turned on for master, version tags and branch names.
+- Recorded that data stored in the browser is locked with the data key once sync ships, and that Numo locks after a while unused.

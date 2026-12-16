@@ -1,0 +1,47 @@
+name: Tag versions
+
+# Tags the merge commit with the version at the top of CHANGELOG.md.
+# Dated entries (no app change) are skipped. From v1.0.0 on, it also
+# creates a GitHub Release with the CHANGELOG entry as notes.
+# Tags are never made, moved or deleted by hand.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-versions
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Check the tagging script
+        run: python3 tools/check_tag_versions.py
+
+      - name: Tag the version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 tools/tag_versions.py --notes "$RUNNER_TEMP/notes.md"
+
+      - name: Create the release (v1.0.0 on)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f "$RUNNER_TEMP/notes.md" ]; then
+            tag="$(git describe --tags --exact-match HEAD)"
+            gh release view "$tag" >/dev/null 2>&1 \
+              || gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            echo "No release: dated entry or before v1.0.0."
+          fi
