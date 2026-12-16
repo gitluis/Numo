@@ -2,6 +2,11 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [X.Y.Z] — YYYY-MM-DD
+
+### Added
+- Staging only: a start page at dev.numodash.com that lists the open pull requests, and a staging bar above each preview to switch pull request, compare it with what's live, and try wording, layout and chart changes that are copied out as a PR comment. Nothing changes on numodash.com.
+
 ## 2026-12-15 · #5
 
 - Set up the test tools: a type check of the JSDoc in plain JavaScript, logic tests with Node's test runner and browser tests with Playwright in Chromium and WebKit, all pinned to exact versions.
