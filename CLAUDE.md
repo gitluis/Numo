@@ -126,7 +126,7 @@ The app's files, the Worker's code, page slots and load order are added here wit
 
 ### Storage
 
-- **One database:** IndexedDB, with a generic name and one store per table in the data model. Pages reach it only through the storage layer.
+- **One database:** IndexedDB, named `personal-ledger`, one store per table in the data model. Version 1 holds the two stores the Accounts page needs; each later page adds its own stores with a new schema version and a migration. Pages reach it only through the storage layer, `app/js/storage/index.js`; a test fails if any other file touches IndexedDB.
 - **On staging only,** each `/pr-N` folder keeps its own database, loaded from the shared synthetic sample dataset, with a Reset sample data button. All folders share one browser address, so this keeps one PR's schema changes, deletes or bugs out of another PR's data.
 - **Every record** has a stable ID that never changes and a last-updated date and time.
 - **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
