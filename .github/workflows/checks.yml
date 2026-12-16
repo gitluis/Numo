@@ -1,7 +1,8 @@
 name: Checks
 
-# Runs every check on every pull request: the type check, the logic tests
-# and the browser tests in Chromium (Chrome and Edge) and WebKit (Safari).
+# Runs every check on every pull request: the type check, the logic tests,
+# the browser tests in Chromium (Chrome and Edge) and WebKit (Safari), and
+# the check of the tagging script.
 on:
   pull_request:
   push:
@@ -23,3 +24,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test
+      - run: python3 tools/check_tag_versions.py
