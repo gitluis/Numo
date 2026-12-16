@@ -17,7 +17,8 @@ It fails loudly, and tags nothing, when:
   version (once APP_VERSION_FILES lists where the app keeps it),
 - the version isn't higher than the newest existing tag (missing bump),
 - the tag already exists on another commit (taken version).
-A tag that already exists on HEAD is fine: reruns do nothing.
+A tag that already exists on HEAD is fine: a rerun only rewrites the release
+notes, so a failed release step can be retried.
 
 Usage: python3 tools/tag_versions.py [--repo PATH] [--no-push] [--notes FILE]
 """
@@ -65,6 +66,12 @@ def top_entry(changelog: str) -> tuple[str, str]:
     raise Fail("CHANGELOG.md has no '## ' entry")
 
 
+def write_notes(notes_file: str | None, ver: tuple[int, ...], body: str) -> None:
+    """From v1.0.0 on, write the entry's notes for the GitHub Release."""
+    if notes_file and ver[0] >= 1:
+        Path(notes_file).write_text(body + "\n", encoding="utf-8")
+
+
 def run(repo: Path, push: bool, notes_file: str | None) -> str:
     changelog_path = repo / "CHANGELOG.md"
     if not changelog_path.exists():
@@ -110,6 +117,7 @@ def run(repo: Path, push: bool, notes_file: str | None) -> str:
     if tag in existing:
         tagged = git(repo, "rev-list", "-n", "1", tag)
         if tagged == head:
+            write_notes(notes_file, ver, body)
             return f"ok: {tag} already on HEAD, nothing to do"
         raise Fail(f"version taken: {tag} already tags {tagged[:7]}, "
                    f"not HEAD {head[:7]}")
@@ -124,8 +132,7 @@ def run(repo: Path, push: bool, notes_file: str | None) -> str:
     git(repo, "tag", "-a", tag, "-m", title, head)
     if push:
         git(repo, "push", "origin", tag)
-    if notes_file and ver[0] >= 1:
-        Path(notes_file).write_text(body + "\n", encoding="utf-8")
+    write_notes(notes_file, ver, body)
     return f"tagged {tag} on {head[:7]}: {title}"
 
 

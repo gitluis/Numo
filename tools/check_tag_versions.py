@@ -161,6 +161,17 @@ def release_notes_only_from_1_0_0(tmp):
         "### Added\n- First release."
 
 
+@case
+def rerun_rewrites_release_notes(tmp):
+    repo = make_repo(tmp, cl("## [1.0.0] — 2026-12-10", "### Added\n- First release."),
+                     current="1.0.0", subject="v1.0.0: First usable release (#5)")
+    outcome(repo)
+    notes = tmp / "notes.md"
+    ok, msg = outcome(repo, notes)
+    assert ok and "already on HEAD" in msg, msg
+    assert notes.exists(), "a rerun must write the notes so a failed release can be retried"
+
+
 def main() -> int:
     failed = 0
     for fn in CASES:
