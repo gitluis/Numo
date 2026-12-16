@@ -2,7 +2,7 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## YYYY-MM-DD · #5
+## 2026-12-15 · #5
 
 - Set up the test tools: a type check of the JSDoc in plain JavaScript, logic tests with Node's test runner and browser tests with Playwright in Chromium and WebKit, all pinned to exact versions.
 - Added the Checks workflow, which runs every check on every pull request and every push to master.
