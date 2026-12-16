@@ -1,0 +1,47 @@
+name: Feature
+description: A new page or capability, or an improvement to something that exists.
+body:
+  - type: markdown
+    attributes:
+      value: "One feature per issue. Use example data only. The type label is set when the issue is triaged."
+  - type: textarea
+    id: what-why
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: user-sees
+    attributes:
+      label: What the user would see
+      description: If nothing visible changes, say what changes instead.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: One to three checkable bullets.
+      value: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: related
+    attributes:
+      label: Related issues
+      description: "Blocked by #N, Blocks #N, Related to #N, or None."
+      placeholder: None
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: "This issue contains no real bank data or personal information, such as amounts, a name, an address, an account number or a phone number. That applies to the text and to any screenshots."
+          required: true
