@@ -88,6 +88,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ├── package-lock.json   Locks the test tools
 ├── tsconfig.json       Type-checks the JSDoc in plain .js files; emits nothing
 ├── playwright.config.js  Browser tests in Chromium and WebKit
+├── app/js/sample/      Synthetic sample data for staging, local checkouts and tests; never loads on numodash.com
 ├── tests/
 │   ├── unit/           Logic tests, Node's test runner
 │   └── browser/        Browser tests, Playwright

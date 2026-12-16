@@ -2,6 +2,11 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [X.Y.Z] — YYYY-MM-DD
+
+### Added
+- A synthetic sample dataset for staging, local checkouts and tests: 24 months of invented accounts and transactions ending today, the same every time for the same day, with a 4-year setting for speed checks. It holds the cases pages must handle: transfers and card payments, a pair two days apart, rows waiting for review, refunds, a closed account, a card that starts partway and one in credit. The same transactions also come as CSV files in two layouts over overlapping periods, one with pending rows. Nothing on numodash.com uses it.
+
 ## 2026-12-15 · #5
 
 - Set up the test tools: a type check of the JSDoc in plain JavaScript, logic tests with Node's test runner and browser tests with Playwright in Chromium and WebKit, all pinned to exact versions.
