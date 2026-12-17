@@ -92,16 +92,22 @@ test('the page requests nothing outside the app and cdnjs', async ({ page, baseU
   expect(outside).toEqual([]);
 });
 
-test('the test above fails when a page reaches outside', async ({ page, baseURL }) => {
-  const origin = new URL(/** @type {string} */ (baseURL)).origin;
-  /** @type {string[]} */
-  const outside = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).origin !== origin) outside.push(request.url());
+test.describe('the outside-request check', () => {
+  // The page's security policy already blocks outside requests, and WebKit then
+  // reports none, so this proof turns the policy off to show the check can fail.
+  test.use({ bypassCSP: true });
+
+  test('the test above fails when a page reaches outside', async ({ page, baseURL }) => {
+    const origin = new URL(/** @type {string} */ (baseURL)).origin;
+    /** @type {string[]} */
+    const outside = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).origin !== origin) outside.push(request.url());
+    });
+    await page.route('https://example.org/**', (route) => route.fulfill({ body: '' }));
+    await page.goto('/');
+    await page.evaluate(() => { new Image().src = 'https://example.org/pixel.png'; });
+    await page.waitForTimeout(300);
+    expect(outside.length).toBeGreaterThan(0);
   });
-  await page.route('https://example.org/**', (route) => route.fulfill({ body: '' }));
-  await page.goto('/');
-  await page.evaluate(() => { new Image().src = 'https://example.org/pixel.png'; });
-  await page.waitForTimeout(300);
-  expect(outside.length).toBeGreaterThan(0);
 });
