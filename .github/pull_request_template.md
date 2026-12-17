@@ -64,7 +64,7 @@ What the tests couldn't cover.
 
 ### Manual QA steps
 
-**Setup:** check out `<!-- branch -->`, run `python3 -m http.server 8000`, open http://localhost:8000 in a private window, load the sample data.
+**Setup:** check out `<!-- branch -->`, run `npm ci` and `npm run serve`, open http://localhost:8000 in a private window, load the sample data.
 
 1. Follow the steps in #N → you should see *What should happen* from #N.
 2. Click **…** → you should see …

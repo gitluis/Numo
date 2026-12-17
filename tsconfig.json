@@ -7,9 +7,21 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
     "skipLibCheck": true
   },
-  "include": ["app/**/*.js", "tests/**/*.js", "*.config.js"]
+  "include": [
+    "app/**/*.js",
+    "router/**/*.js",
+    "tools/**/*.js",
+    "tests/**/*.js",
+    "*.config.js"
+  ]
 }
