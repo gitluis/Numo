@@ -1,8 +1,9 @@
 // @ts-check
 // Staging router: dev.numodash.com/pr-N/... shows pull request N's Preview.
-// It looks up the PR's branch on GitHub, then fetches that branch's Preview of
-// the app Worker with an Access service token. See wrangler.jsonc for secrets.
-import { FORWARDED_HEADERS, folderLocation, isAccessSignIn, previewHost, routeOf } from './routing.js';
+// It looks up the PR's branch and latest commit on GitHub, then fetches that
+// branch's Preview of the app Worker with an Access service token, adding the
+// commit to each page for its footer. See wrangler.jsonc for secrets.
+import { FORWARDED_HEADERS, commitMeta, folderLocation, isAccessSignIn, previewHost, routeOf, shortCommit } from './routing.js';
 
 /**
  * @typedef {{
@@ -20,8 +21,13 @@ import { FORWARDED_HEADERS, folderLocation, isAccessSignIn, previewHost, routeOf
 /** Workers' default cache; the DOM types don't know it. */
 const cache = /** @type {{ default: Cache }} */ (/** @type {unknown} */ (caches)).default;
 
-/** How long a PR's branch is remembered, in seconds. */
-const BRANCH_CACHE_SECONDS = 300;
+/** How long a PR's branch and latest commit are remembered, in seconds. */
+const PULL_CACHE_SECONDS = 60;
+
+/** Workers' HTML rewriter; the DOM types don't know it. */
+const HTMLRewriter = /** @type {new () => { on(selector: string, handler: { element(el: { append(html: string, options: { html: boolean }): void }): void }): { transform(response: Response): Response } }} */ (
+  /** @type {any} */ (globalThis).HTMLRewriter
+);
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
@@ -43,19 +49,17 @@ function text(status, body, extra = {}) {
 }
 
 /**
- * The branch of open pull request `pr` in this repo, or null.
+ * Open pull request `pr` in this repo: its branch and the short commit at its
+ * head. Null when it's closed, unknown or from a fork.
  * @param {number} pr
  * @param {Env} env
  * @param {Context} ctx
- * @returns {Promise<string | null>}
+ * @returns {Promise<{ branch: string, commit: string | null } | null>}
  */
-async function branchOf(pr, env, ctx) {
+async function pullOf(pr, env, ctx) {
   const key = new Request(`https://staging-router.cache/pulls/${pr}`);
   const hit = await cache.match(key);
-  if (hit) {
-    const branch = await hit.text();
-    return branch || null;
-  }
+  if (hit) return /** @type {{ branch: string, commit: string | null } | null} */ (await hit.json());
 
   /** @type {Record<string, string>} */
   const headers = {
@@ -67,15 +71,18 @@ async function branchOf(pr, env, ctx) {
   const res = await fetch(`https://api.github.com/repos/${env.REPO}/pulls/${pr}`, { headers });
   if (res.status !== 200 && res.status !== 404) throw new Error(`GitHub answered ${res.status}`);
 
-  let branch = '';
+  /** @type {{ branch: string, commit: string | null } | null} */
+  let found = null;
   if (res.status === 200) {
-    /** @type {{ state: string, head: { ref: string, repo: { full_name: string } | null } }} */
+    /** @type {{ state: string, head: { ref: string, sha: string, repo: { full_name: string } | null } }} */
     const pull = await res.json();
     // Only open PRs from this repo's own branches have a Preview.
-    if (pull.state === 'open' && pull.head.repo?.full_name === env.REPO) branch = pull.head.ref;
+    if (pull.state === 'open' && pull.head.repo?.full_name === env.REPO) {
+      found = { branch: pull.head.ref, commit: shortCommit(pull.head.sha) };
+    }
   }
-  ctx.waitUntil(cache.put(key, new Response(branch, { headers: { 'Cache-Control': `max-age=${BRANCH_CACHE_SECONDS}` } })));
-  return branch || null;
+  ctx.waitUntil(cache.put(key, Response.json(found, { headers: { 'Cache-Control': `max-age=${PULL_CACHE_SECONDS}` } })));
+  return found;
 }
 
 export default {
@@ -93,13 +100,14 @@ export default {
     if (route.kind === 'none') return text(404, 'Not found.');
     if (route.kind === 'redirect') return new Response(null, { status: 301, headers: { Location: route.location, ...SECURITY_HEADERS } });
 
-    let branch;
+    let pull;
     try {
-      branch = await branchOf(route.pr, env, ctx);
+      pull = await pullOf(route.pr, env, ctx);
     } catch (error) {
       return text(502, `Couldn't look up pull request ${route.pr} on GitHub: ${error instanceof Error ? error.message : 'unknown error'}.`);
     }
-    if (!branch) return text(404, `Pull request ${route.pr} isn't open in this repo.`);
+    if (!pull) return text(404, `Pull request ${route.pr} isn't open in this repo.`);
+    const { branch, commit } = pull;
 
     const host = previewHost(branch, env.APP_WORKER, env.WORKERS_SUBDOMAIN);
     if (!host) return text(502, `Branch ${branch} can't have a Preview address: lowercase letters, digits and dashes only, and short enough for DNS.`);
@@ -126,6 +134,18 @@ export default {
       if (isAccessSignIn(location)) return text(502, "Staging couldn't get past Access to the Preview. Check the router's service token.");
       out.set('location', folderLocation(location, host, route.pr));
     }
-    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+    // Pages get the PR's latest commit for the footer. They aren't kept by the
+    // browser, so a new commit always shows.
+    const meta = commitMeta(commit);
+    const isPage = upstream.status === 200 && (out.get('content-type') ?? '').startsWith('text/html');
+    if (meta === null || !isPage) {
+      return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+    }
+    out.delete('etag');
+    out.delete('last-modified');
+    out.set('cache-control', 'no-store');
+    return new HTMLRewriter()
+      .on('head', { element(el) { el.append(meta, { html: true }); } })
+      .transform(new Response(upstream.body, { status: 200, statusText: upstream.statusText, headers: out }));
   },
 };

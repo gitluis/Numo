@@ -73,5 +73,24 @@ export function isAccessSignIn(location) {
   }
 }
 
+/**
+ * The first 7 characters of a full commit hash, or null when it isn't one.
+ * @param {unknown} sha
+ * @returns {string | null}
+ */
+export function shortCommit(sha) {
+  return typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha) ? sha.slice(0, 7) : null;
+}
+
+/**
+ * The tag the router adds to a page's head so its footer can show the commit.
+ * Only a short hex commit ever goes in, so nothing needs escaping.
+ * @param {string | null} commit
+ * @returns {string | null}
+ */
+export function commitMeta(commit) {
+  return commit !== null && /^[0-9a-f]{7}$/.test(commit) ? `<meta name="app-commit" content="${commit}">` : null;
+}
+
 /** Request headers passed on to the Preview. Cookies never are. */
 export const FORWARDED_HEADERS = ['accept', 'accept-encoding', 'accept-language', 'if-none-match', 'if-modified-since', 'range'];
