@@ -1,8 +1,7 @@
 // @ts-check
-// The frame every page sits in: the app bar, the page column and the drawer.
+// The frame every page sits in: the app bar, the page column, the footer and the drawer.
 import { APP_NAME } from './config.js';
 import { escapeHtml } from './dom.js';
-import { ENVIRONMENT_LABEL } from './environment.js';
 
 /** @typedef {{ id: string, label: string }} NavItem */
 
@@ -16,13 +15,11 @@ const LOGO = `<svg class="brand-tile" viewBox="0 0 48 48" width="30" height="30"
 </svg>`;
 
 /**
- * Renders the app bar and an empty page column into the root element.
+ * Renders the app bar, an empty page column and the footer into the root element.
  * @param {HTMLElement} root
- * @param {{ active: string, environment: import('./environment.js').Environment, pullRequest: number | null }} options
+ * @param {{ active: string, footer: string }} options  footer: the footer's one line
  */
-export function renderShell(root, { active, environment, pullRequest }) {
-  const base = ENVIRONMENT_LABEL[environment];
-  const envLabel = base && environment === 'staging' && pullRequest !== null ? `${base} · PR ${pullRequest}` : base;
+export function renderShell(root, { active, footer }) {
   const navLinks = NAV.map((item) => {
     const current = item.id === active;
     return `<a class="nav-link${current ? ' is-active' : ''}" href="#${escapeHtml(item.id)}"${current ? ' aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
@@ -32,7 +29,6 @@ export function renderShell(root, { active, environment, pullRequest }) {
     <header class="app-bar">
       <div class="app-bar-left">
         <a class="brand" href="#${escapeHtml(NAV[0].id)}">${LOGO}<span class="brand-name">${escapeHtml(APP_NAME)}</span></a>
-        ${envLabel ? `<span class="env-pill">${escapeHtml(envLabel)}</span>` : ''}
         <button class="menu-button icon-button" type="button" aria-expanded="false" aria-controls="app-nav" aria-label="Menu">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="icon-menu" d="M4 6h16M4 12h16M4 18h16"/><path class="icon-close" d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -40,6 +36,7 @@ export function renderShell(root, { active, environment, pullRequest }) {
       </div>
     </header>
     <main class="page" id="page" tabindex="-1"></main>
+    <footer class="app-footer"><p class="app-footer-line">${escapeHtml(footer)}</p></footer>
     <div class="scrim" hidden></div>
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
       <div class="drawer-header">
