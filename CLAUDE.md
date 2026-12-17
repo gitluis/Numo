@@ -61,7 +61,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 | Type checking | JSDoc type hints, checked by the TypeScript compiler | Runs with the tests only. The app's files stay plain JavaScript. |
 | Logic tests | Node's built-in test runner | Pure calculations, on synthetic data. |
 | Browser tests | Playwright | Every page, on synthetic sample data. |
-| Local run | `python3 -m http.server 8000` | ES modules need a server. |
+| Local run | `npm run serve` (`tools/serve.js`) | Serves `app/` at http://localhost:8000 and adds the checked-out commit for the footer. ES modules need a server. |
 
 **Pinned libraries.** cdnjs is the only outside host. Each script from it is listed here with its exact version, URL and SRI hash once the first Accounts PR adds it. Bump one deliberately, in its own PR, and recompute the hash.
 
@@ -84,17 +84,36 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ├── CHANGELOG.md        Every change; versions for app changes, dated entries otherwise
 ├── .claude/            Claude Code settings and skills
 ├── .github/            Issue forms, PR template, workflows
-├── package.json        Test tools only, pinned; the app has no dependencies
-├── package-lock.json   Locks the test tools
+├── package.json        Test and local tools only, pinned; the app has no dependencies
+├── package-lock.json   Locks those tools
 ├── tsconfig.json       Type-checks the JSDoc in plain .js files; emits nothing
-├── playwright.config.js  Browser tests in Chromium and WebKit
+├── playwright.config.js  Browser tests in Chromium and WebKit, against `npm run serve`
+├── wrangler.jsonc      The app's Worker, `app`: serves app/ on numodash.com; other branches get a Preview
+├── app/                The app, the only folder served
+│   ├── index.html      The one page, with the Content Security Policy
+│   ├── _headers        Response headers when hosted (no framing, no referrer, no sniffing); not served
+│   ├── css/            fonts.css, tokens.css (Clarity's CSS variables), base.css, shell.css
+│   ├── fonts/          Inter and DM Mono, latin subset, with their licenses
+│   └── js/
+│       ├── main.js         Entry point: renders the shell and the current page
+│       ├── config.js       The app's name and version
+│       ├── environment.js  Production, staging or local, and the staging PR number
+│       ├── footer.js       The footer line, and the commit the server added to the page
+│       ├── shell.js        App bar, page column, footer and the drawer's markup
+│       ├── drawer.js       The one shared drawer
+│       └── dom.js          escapeHtml() and $()
+├── router/             The staging Worker, `staging-router`, on dev.numodash.com
+│   ├── wrangler.jsonc  Its configuration; secrets live in the dashboard
+│   └── src/            index.js (the Worker), routing.js (pure rules, unit-tested)
 ├── tests/
 │   ├── unit/           Logic tests, Node's test runner
 │   └── browser/        Browser tests, Playwright
-└── tools/              Maintainer scripts and checks, not part of the app
+└── tools/              Maintainer scripts and checks, and serve.js for local runs; not part of the app
 ```
 
-The app's files, the Worker's code, page slots and load order are added here with the first Accounts PR.
+**Load order.** `index.html` loads `fonts.css`, `tokens.css`, `base.css` and `shell.css`, then `js/main.js` as a module. `main.js` renders the shell into `#app`, wires the drawer, then renders the current page into `#page`. Each page's own files are added here with its PR.
+
+**Footer commit.** The app has no build step, so it can't know its own commit. The server adds `<meta name="app-commit">` to each page: the staging router from the PR's latest commit on GitHub, and `npm run serve` from the local checkout. Production adds none and shows the version instead.
 
 ## §4 Core rules
 
