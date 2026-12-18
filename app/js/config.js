@@ -5,4 +5,4 @@ export const APP_NAME = 'Numo';
 
 // Set just before merging (CONTRIBUTING.md §4.2); tools/tag_versions.py checks
 // it against CHANGELOG.md and CLAUDE.md.
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = 'X.Y.Z';

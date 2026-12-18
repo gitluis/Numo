@@ -2,6 +2,11 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [X.Y.Z] — YYYY-MM-DD
+
+### Fixed
+- The browser tab and bookmarks show the Numo mark instead of a generic icon: an SVG icon with a 32-pixel PNG fallback, linked from the page so it works on numodash.com, inside each staging folder and locally. A logic test keeps its colours and shape the same as the app bar's mark, and a browser test checks both icons load.
+
 ## 2026-12-18 · #16
 
 - Staging finds open PRs again after the repo's rename to `Numo`: the router matches the repo name whatever its letter case, as GitHub does, with a logic test.
