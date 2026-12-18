@@ -2,7 +2,7 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 2026-12-18 · #N
+## 2026-12-18 · #16
 
 - Staging finds open PRs again after the repo's rename to `Numo`: the router matches the repo name whatever its letter case, as GitHub does, with a logic test.
 - Set the router's `REPO` and the issue chooser's CONTRIBUTING link to `gitluis/Numo`.
