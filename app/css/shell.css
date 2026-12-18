@@ -5,7 +5,7 @@
 .app-bar {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: stretch; justify-content: space-between; gap: 28px;
-  min-height: 64px; padding: 0 var(--page-pad);
+  box-sizing: content-box; min-height: 64px; padding: 0 var(--page-pad); /* 64 of content, then the border: 65 in all */
   background: var(--surface-card); border-bottom: 1px solid var(--border);
 }
 .app-bar-left { display: flex; align-items: stretch; gap: 28px; }
@@ -24,7 +24,7 @@
 .nav-link {
   display: flex; align-items: center; padding: 0 12px;
   font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;
-  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
 }
 .nav-link:hover { color: var(--text-heading); }
 .nav-link.is-active { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
@@ -50,10 +50,10 @@
   .nav { display: none; }
   .nav.is-open {
     display: flex; flex-direction: column; align-items: stretch;
-    position: absolute; top: 100%; left: 0; right: 0; padding: 6px var(--page-pad) 12px;
+    position: absolute; top: calc(100% + 1px); left: 0; right: 0; /* below the app bar's border */ padding: 6px var(--page-pad) 12px;
     background: var(--surface-card); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-float);
   }
-  .nav.is-open .nav-link { padding: 10px 12px; margin: 0; border-bottom: 0; border-radius: var(--radius-control); }
+  .nav.is-open .nav-link { min-height: 44px; padding: 0 12px; margin: 0; border-bottom: 0; border-radius: var(--radius-control); }
   .nav.is-open .nav-link.is-active { background: var(--accent-soft); }
 }
 

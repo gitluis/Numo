@@ -14,6 +14,9 @@ test('the app bar shows the brand and the Accounts tab, with no environment pill
   await expect(page.locator('.nav-link.is-active')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.env-pill')).toHaveCount(0);
   await expect(page.locator('.page-title')).toHaveText('Accounts');
+  // The Design Reference's sizes: 64 of bar plus its 1px border, the tab filling the 64.
+  expect((await page.locator('.app-bar').boundingBox())?.height).toBe(65);
+  expect((await page.locator('.nav-link.is-active').boundingBox())?.height).toBe(64);
 });
 
 test('the footer stays at the bottom and names the local commit', async ({ page }) => {
@@ -38,6 +41,9 @@ test('below 1000 wide the nav moves into the menu', async ({ page }) => {
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.nav')).toBeVisible();
   await expect(page.locator('.nav-link.is-active')).toHaveText('Accounts');
+  // The menu opens below the app bar's border, and its items are at least 44 tall.
+  expect((await page.locator('.nav').boundingBox())?.y).toBe(65);
+  expect((await page.locator('.nav-link.is-active').boundingBox())?.height).toBe(44);
 });
 
 test('the drawer covers the footer and closes on Close, the scrim and Escape, returning focus', async ({ page }) => {
