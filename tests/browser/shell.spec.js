@@ -85,6 +85,18 @@ test('the drawer covers the footer and closes on Close, the scrim and Escape, re
   await closed();
 });
 
+test('the page links the Numo mark as its tab icon, and both icons load', async ({ page, request }) => {
+  await page.goto('/');
+  const icons = await page.locator('link[rel="icon"]').evaluateAll((links) =>
+    links.map((link) => ({ href: /** @type {HTMLLinkElement} */ (link).href, type: link.getAttribute('type') })));
+  expect(icons.map((icon) => icon.type)).toEqual(['image/svg+xml', 'image/png']);
+  for (const icon of icons) {
+    const response = await request.get(icon.href);
+    expect(response.status(), icon.href).toBe(200);
+    expect(response.headers()['content-type']).toBe(icon.type);
+  }
+});
+
 test('the page requests nothing outside the app and cdnjs', async ({ page, baseURL }) => {
   const origin = new URL(/** @type {string} */ (baseURL)).origin;
   /** @type {string[]} */

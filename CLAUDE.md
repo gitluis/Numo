@@ -94,6 +94,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 │   ├── _headers        Response headers when hosted (no framing, no referrer, no sniffing); not served
 │   ├── css/            fonts.css, tokens.css (Clarity's CSS variables), base.css, shell.css
 │   ├── fonts/          Inter and DM Mono, latin subset, with their licenses
+│   ├── icons/          The tab icon: favicon.svg, and favicon-32.png as its fallback
 │   └── js/
 │       ├── main.js         Entry point: renders the shell and the current page
 │       ├── config.js       The app's name and version
