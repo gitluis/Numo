@@ -2,6 +2,15 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [X.Y.Z] — YYYY-MM-DD
+
+### Added
+- Staging only: a start page at dev.numodash.com that lists the open pull requests, and a staging bar above each preview to switch pull request, compare it with what's live, and try wording, layout and chart changes that are copied out as a PR comment. Nothing changes on numodash.com.
+- Live on staging: /pr-N/live/ shows the version numodash.com runs, on its own database, and the footer reads "Staging · Live" with master's commit.
+- Every figure is marked where it's formatted, so the Edit panel never offers to reword an amount, a date or anything calculated.
+- The staging router gets Previews of its own, so a change to staging can be checked before it merges.
+- `npm run serve:staging`: staging on this computer, with invented pull requests, and browser tests of the start page, the bar and the Edit panel.
+
 ## 2026-12-18 · #16
 
 - Staging finds open PRs again after the repo's rename to `Numo`: the router matches the repo name whatever its letter case, as GitHub does, with a logic test.

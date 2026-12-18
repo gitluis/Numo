@@ -24,6 +24,17 @@ export function pullRequestOf(pathname) {
   return match ? Number(match[1]) : null;
 }
 
+/**
+ * Whether a staging address shows Live, the version numodash.com runs, beside
+ * the PR's own commit: /pr-9/live/. Live keeps a database of its own, so it
+ * never opens one the PR's newer code has upgraded.
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+export function isLiveView(pathname) {
+  return /^\/pr-[1-9][0-9]{0,5}\/live(\/|$)/.test(pathname);
+}
+
 /** @type {Record<Environment, string>} */
 export const ENVIRONMENT_LABEL = {
   production: '',

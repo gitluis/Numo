@@ -5,6 +5,7 @@
   "description": "Test and local tools only. The app itself has no dependencies and no build step.",
   "scripts": {
     "serve": "node tools/serve.js",
+    "serve:staging": "node tools/serve-staging.js",
     "typecheck": "tsc -p tsconfig.json",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:browser": "playwright test",

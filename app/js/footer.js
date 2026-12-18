@@ -16,20 +16,23 @@ export function commitOf(doc) {
 
 /**
  * The footer's one line. Production: the name and version. Elsewhere: the
- * environment, the PR when known, and the short commit, with no name or version.
+ * environment, the PR when known (or Live, when staging shows what
+ * numodash.com runs), and the short commit, with no name or version.
  * @param {{
  *   name: string,
  *   version: string,
  *   environment: import('./environment.js').Environment,
  *   pullRequest: number | null,
+ *   live?: boolean,
  *   commit: string | null,
  * }} build
  * @returns {string}
  */
-export function footerText({ name, version, environment, pullRequest, commit }) {
+export function footerText({ name, version, environment, pullRequest, live = false, commit }) {
   if (environment === 'production') return `${name} ${version}`;
   const parts = [ENVIRONMENT_LABEL[environment]];
-  if (pullRequest !== null) parts.push(`PR #${pullRequest}`);
+  if (live) parts.push('Live');
+  else if (pullRequest !== null) parts.push(`PR #${pullRequest}`);
   if (commit !== null) parts.push(commit);
   return parts.join(' · ');
 }
