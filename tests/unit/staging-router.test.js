@@ -1,7 +1,7 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf } from '../../router/src/routing.js';
+import { folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf, sameRepo } from '../../router/src/routing.js';
 import { pullRequestOf } from '../../app/js/environment.js';
 
 test('routeOf reads /pr-N folders', () => {
@@ -45,6 +45,15 @@ test('folderLocation keeps redirects inside the PR folder', () => {
 test('isAccessSignIn spots an Access sign-in redirect', () => {
   assert.equal(isAccessSignIn('https://team.cloudflareaccess.com/cdn-cgi/access/login'), true);
   assert.equal(isAccessSignIn('/pr-9/'), false);
+});
+
+test('sameRepo ignores letter case, as GitHub does', () => {
+  assert.equal(sameRepo('gitluis/Numo', 'gitluis/Numo'), true);
+  assert.equal(sameRepo('gitluis/numo', 'gitluis/Numo'), true);
+  assert.equal(sameRepo('gitluis/Numo', 'gitluis/numo'), true);
+  assert.equal(sameRepo('someone/Numo', 'gitluis/Numo'), false);
+  assert.equal(sameRepo(undefined, 'gitluis/Numo'), false);
+  assert.equal(sameRepo(null, 'gitluis/Numo'), false);
 });
 
 test('pullRequestOf reads the PR number from a staging path', () => {

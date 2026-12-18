@@ -1,4 +1,5 @@
 {
+  "name": "numo",
   "private": true,
   "type": "module",
   "description": "Test and local tools only. The app itself has no dependencies and no build step.",

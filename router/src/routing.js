@@ -90,6 +90,17 @@ export function isAccessSignIn(location) {
 }
 
 /**
+ * Whether a PR's repo is this repo. GitHub ignores letter case in owner and
+ * repo names, so a rename that changes only case still matches.
+ * @param {string | null | undefined} fullName  the PR's `owner/name`
+ * @param {string} repo  this repo's `owner/name`
+ * @returns {boolean}
+ */
+export function sameRepo(fullName, repo) {
+  return typeof fullName === 'string' && fullName.toLowerCase() === repo.toLowerCase();
+}
+
+/**
  * The first 7 characters of a full commit hash, or null when it isn't one.
  * @param {unknown} sha
  * @returns {string | null}

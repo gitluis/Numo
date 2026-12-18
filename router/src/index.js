@@ -3,7 +3,7 @@
 // It looks up the PR's branch and latest commit on GitHub, then fetches that
 // branch's Preview of the app Worker with an Access service token, adding the
 // commit to each page for its footer. See wrangler.jsonc for secrets.
-import { FORWARDED_HEADERS, commitMeta, folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf, shortCommit } from './routing.js';
+import { FORWARDED_HEADERS, commitMeta, folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf, sameRepo, shortCommit } from './routing.js';
 
 /**
  * @typedef {{
@@ -77,7 +77,7 @@ async function pullOf(pr, env, ctx) {
     /** @type {{ state: string, head: { ref: string, sha: string, repo: { full_name: string } | null } }} */
     const pull = await res.json();
     // Only open PRs from this repo's own branches have a Preview.
-    if (pull.state === 'open' && pull.head.repo?.full_name === env.REPO) {
+    if (pull.state === 'open' && sameRepo(pull.head.repo?.full_name, env.REPO)) {
       found = { branch: pull.head.ref, commit: shortCommit(pull.head.sha) };
     }
   }
