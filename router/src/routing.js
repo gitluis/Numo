@@ -41,6 +41,22 @@ export function previewHost(branch, worker, subdomain) {
 }
 
 /**
+ * The Preview URL a request inside the PR folder is passed on to. The host is
+ * always the Preview's: a path such as `//example.org/x` stays a path, so the
+ * router's Access service token is never sent anywhere else.
+ * @param {string} host  the Preview's host
+ * @param {string} rest  the path after /pr-N, starting with /
+ * @param {string} search  the query string, with its ? or empty
+ * @returns {URL}
+ */
+export function previewUrl(host, rest, search) {
+  const url = new URL(`https://${host}/`);
+  url.pathname = rest;
+  url.search = search;
+  return url;
+}
+
+/**
  * Points a redirect from the Preview back into the PR's folder.
  * Redirects to any other host are left as they are.
  * @param {string} location

@@ -3,7 +3,7 @@
 // It looks up the PR's branch and latest commit on GitHub, then fetches that
 // branch's Preview of the app Worker with an Access service token, adding the
 // commit to each page for its footer. See wrangler.jsonc for secrets.
-import { FORWARDED_HEADERS, commitMeta, folderLocation, isAccessSignIn, previewHost, routeOf, shortCommit } from './routing.js';
+import { FORWARDED_HEADERS, commitMeta, folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf, shortCommit } from './routing.js';
 
 /**
  * @typedef {{
@@ -121,7 +121,7 @@ export default {
       if (value !== null) headers.set(name, value);
     }
 
-    const upstream = await fetch(new URL(`${route.rest}${url.search}`, `https://${host}`), {
+    const upstream = await fetch(previewUrl(host, route.rest, url.search), {
       method: request.method,
       headers,
       redirect: 'manual',

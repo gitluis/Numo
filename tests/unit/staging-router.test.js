@@ -1,7 +1,7 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { folderLocation, isAccessSignIn, previewHost, routeOf } from '../../router/src/routing.js';
+import { folderLocation, isAccessSignIn, previewHost, previewUrl, routeOf } from '../../router/src/routing.js';
 import { pullRequestOf } from '../../app/js/environment.js';
 
 test('routeOf reads /pr-N folders', () => {
@@ -20,6 +20,17 @@ test('previewHost accepts only branch names that fit a DNS label', () => {
   assert.equal(previewHost('a--b', 'app', 'sub'), null);
   assert.equal(previewHost('x'.repeat(59), 'app', 'sub'), `${'x'.repeat(59)}-app.sub.workers.dev`);
   assert.equal(previewHost('x'.repeat(60), 'app', 'sub'), null);
+});
+
+test('previewUrl never leaves the Preview host', () => {
+  const host = 'b-app.sub.workers.dev';
+  assert.equal(String(previewUrl(host, '/css/base.css', '?v=1')), `https://${host}/css/base.css?v=1`);
+  for (const rest of ['//example.org/x', '/..//example.org/x', '/\\\\example.org/x', '/@example.org/x']) {
+    assert.equal(previewUrl(host, rest, '').host, host, rest);
+  }
+  const route = routeOf(new URL('https://dev.numodash.com/pr-9//example.org/x').pathname);
+  assert.equal(route.kind, 'proxy');
+  if (route.kind === 'proxy') assert.equal(previewUrl(host, route.rest, '').host, host);
 });
 
 test('folderLocation keeps redirects inside the PR folder', () => {
