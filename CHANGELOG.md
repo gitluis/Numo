@@ -2,7 +2,7 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [X.Y.Z] — YYYY-MM-DD
+## [0.1.0] — 2026-12-18
 
 ### Added
 - The app's shell: the app bar with the Numo mark and the Accounts tab, a menu below 1000 wide, the page column and the shared drawer, in Clarity's colours, type and spacing.

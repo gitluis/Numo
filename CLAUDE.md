@@ -2,7 +2,7 @@
 
 Read this file and [CONTRIBUTING.md](CONTRIBUTING.md) at the start of every session.
 
-Current version: none yet. The first versioned PR takes v0.1.0.
+Current version: v0.1.0 — Build the app shell and hosting
 
 ## §0 Claude-only rules (read first)
 
