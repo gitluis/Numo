@@ -2,6 +2,11 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [X.Y.Z] — YYYY-MM-DD
+
+### Changed
+- The drawer keeps keyboard focus inside it while it's open: Tab and Shift+Tab move through its own controls and wrap at both ends, and nothing behind it can be reached until it closes.
+
 ## [0.1.0] — 2026-12-18
 
 ### Added
