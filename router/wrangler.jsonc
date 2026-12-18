@@ -1,11 +1,23 @@
-// Staging router: dev.numodash.com/pr-N/ shows pull request N's Preview of the
-// app. Deployed from master only.
+// Staging router on dev.numodash.com: the start page at /, pull request N's
+// Preview of the app at /pr-N/, and Live (what numodash.com runs) at
+// /pr-N/live/, each page with the staging bar on top. Deployed from master;
+// every other branch gets a Preview of the router itself, behind Access, so a
+// router change can be checked before it merges.
 //
 // Secrets, set in the dashboard, never in the repo:
 //   WORKERS_SUBDOMAIN     the account's workers.dev subdomain
 //   ACCESS_CLIENT_ID      Access service token that lets the router through
 //   ACCESS_CLIENT_SECRET    to the Previews, which Access also guards
 //   GITHUB_TOKEN          read-only token for public repositories (rate limit)
+//
+// Bindings:
+//   ASSETS   the staging bar's own stylesheet and script, in public/
+//   LIVE     a direct link to the app Worker's production version, for Live
+//            and for the start page's styles; it never goes through Access
+//
+// Previews don't inherit production's vars, bindings or secrets: "previews"
+// repeats the vars and LIVE, and the four secrets are set again on the
+// Previews' base config in the dashboard (see the hosting guide).
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "staging-router",
@@ -15,7 +27,24 @@
     { "pattern": "dev.numodash.com", "custom_domain": true }
   ],
   "workers_dev": false,
-  "preview_urls": false,
+  "preview_urls": true,
+  "previews": {
+    "vars": {
+      "REPO": "gitluis/Numo",
+      "APP_WORKER": "app"
+    },
+    "services": [
+      { "binding": "LIVE", "service": "app" }
+    ]
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "services": [
+    { "binding": "LIVE", "service": "app" }
+  ],
   "vars": {
     "REPO": "gitluis/Numo",
     "APP_WORKER": "app"

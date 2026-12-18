@@ -62,6 +62,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 | Logic tests | Node's built-in test runner | Pure calculations, on synthetic data. |
 | Browser tests | Playwright | Every page, on synthetic sample data. |
 | Local run | `npm run serve` (`tools/serve.js`) | Serves `app/` at http://localhost:8000 and adds the checked-out commit for the footer. ES modules need a server. |
+| Local staging | `npm run serve:staging` (`tools/serve-staging.js`) | The staging router's own code at http://localhost:8001, with invented PRs and this checkout's `app/`: the start page, the staging bar and the Edit panel. |
 
 **Pinned libraries.** cdnjs is the only outside host. Each script from it is listed here with its exact version, URL and SRI hash once the first Accounts PR adds it. Bump one deliberately, in its own PR, and recompute the hash.
 
@@ -87,7 +88,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ├── package.json        Test and local tools only, pinned; the app has no dependencies
 ├── package-lock.json   Locks those tools
 ├── tsconfig.json       Type-checks the JSDoc in plain .js files; emits nothing
-├── playwright.config.js  Browser tests in Chromium and WebKit, against `npm run serve`
+├── playwright.config.js  Browser tests in Chromium and WebKit, against `npm run serve` and `npm run serve:staging`
 ├── wrangler.jsonc      The app's Worker, `app`: serves app/ on numodash.com; other branches get a Preview
 ├── app/                The app, the only folder served
 │   ├── index.html      The one page, with the Content Security Policy
@@ -97,23 +98,28 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 │   └── js/
 │       ├── main.js         Entry point: renders the shell and the current page
 │       ├── config.js       The app's name and version
-│       ├── environment.js  Production, staging or local, and the staging PR number
+│       ├── environment.js  Production, staging or local, the staging PR number, and the Live view
 │       ├── footer.js       The footer line, and the commit the server added to the page
 │       ├── shell.js        App bar, page column, footer and the drawer's markup
 │       ├── drawer.js       The one shared drawer
+│       ├── figures.js      Marks every amount, date and calculated value where it's formatted
 │       └── dom.js          escapeHtml() and $()
-├── router/             The staging Worker, `staging-router`, on dev.numodash.com
-│   ├── wrangler.jsonc  Its configuration; secrets live in the dashboard
-│   └── src/            index.js (the Worker), routing.js (pure rules, unit-tested)
+├── router/             The staging Worker, `staging-router`, on dev.numodash.com; other branches get a Preview of it
+│   ├── wrangler.jsonc  Its configuration and bindings (its files, and Live); secrets live in the dashboard
+│   ├── src/            index.js (the Worker: GitHub, Previews, Live), handler.js (what it answers),
+│   │                   routing.js, pulls.js and pages.js (pure rules, the PR list, the start page and the bar; unit-tested)
+│   └── public/         bar.css and bar.js: the staging bar, its popovers and the Edit panel; never part of the app
 ├── tests/
 │   ├── unit/           Logic tests, Node's test runner
 │   └── browser/        Browser tests, Playwright
-└── tools/              Maintainer scripts and checks, and serve.js for local runs; not part of the app
+└── tools/              Maintainer scripts and checks, serve.js and serve-staging.js for local runs; not part of the app
 ```
 
 **Load order.** `index.html` loads `fonts.css`, `tokens.css`, `base.css` and `shell.css`, then `js/main.js` as a module. `main.js` renders the shell into `#app`, wires the drawer, then renders the current page into `#page`. Each page's own files are added here with its PR.
 
-**Footer commit.** The app has no build step, so it can't know its own commit. The server adds `<meta name="app-commit">` to each page: the staging router from the PR's latest commit on GitHub, and `npm run serve` from the local checkout. Production adds none and shows the version instead.
+**Footer commit.** The app has no build step, so it can't know its own commit. The server adds `<meta name="app-commit">` to each page: the staging router from the PR's latest commit on GitHub (master's on Live), and `npm run serve` from the local checkout. Production adds none and shows the version instead.
+
+**Staging bar.** The staging router adds the bar to every preview page on the way out: its markup at the start of the body, `/_staging/bar.css` and `/_staging/bar.js` in the head. Nothing of it lives in `app/`, and a test fails if `app/` mentions it.
 
 ## §4 Core rules
 
@@ -136,6 +142,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 - **Proof:** a browser test fails when any page requests anything beyond the app's own files, its own Worker and cdnjs.
 - **When hosted,** response headers also forbid framing by other sites and send no referrer. Cloudflare Access sits in front of production and staging.
 - **Staging** (also development and testing) runs at `dev.numodash.com`, one `/pr-N` folder per PR, on synthetic data only. Cloudflare builds a preview of each PR's branch, and a small router Worker on `dev.numodash.com` sends `/pr-N/` to it. Staging stays on its own host, never in a folder of production's, because browsers share storage and passkeys by host.
+- **Staging's start page and bar:** `/` lists the open PRs, and each preview has the staging bar on top: a PR picker, a commit picker (the PR's latest commit, or Live at `/pr-N/live/`, the version numodash.com runs, through a direct link to the app Worker) and the Edit panel. The router, never the app, asks GitHub's public API for the PRs and remembers the answer for a minute. Every staging response says not to index it. A router change is checked on the router's own Preview, behind Access, before it merges.
 - **Encryption (with sync).** One random data key locks all synced data. It is wrapped by the user's passkey through the PRF extension, and again by a recovery code shown at setup. Only wrapped copies may be stored on the server. The data key is never sent unwrapped, logged, or put in Worker secrets, the repo or test fixtures.
 - **The bank download job** holds only a public key: it can lock new data, never unlock anything. It sees each batch in readable form only while locking it, and stores nothing readable.
 - **Secrets** (the bank aggregator's keys and tokens) are Worker secrets. Never in the repo, and never in a local file git doesn't ignore.
@@ -146,7 +153,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 ### Storage
 
 - **One database:** IndexedDB, with a generic name and one store per table in the data model. Pages reach it only through the storage layer.
-- **On staging only,** each `/pr-N` folder keeps its own database, loaded from the shared synthetic sample dataset, with a Reset sample data button. All folders share one browser address, so this keeps one PR's schema changes, deletes or bugs out of another PR's data.
+- **On staging only,** each `/pr-N` folder, and its Live view at `/pr-N/live/`, keeps its own database, loaded from the shared synthetic sample dataset, with a Reset sample data button. All folders share one browser address, so this keeps one PR's schema changes, deletes or bugs out of another PR's data.
 - **Every record** has a stable ID that never changes and a last-updated date and time.
 - **Deletes leave a marker.** A deleted record keeps a "deleted on" date instead of being removed, so sync can carry the delete and it can be undone. Reads skip marked records.
 - **Schema changes:** the database has a numbered schema version. Every change to its shape ships a migration with a test, and the app saves a backup before a migration runs.
@@ -160,6 +167,7 @@ Pages built: none yet. The design is the Clarity design. It gets written into `d
 
 - Every file starts with `// @ts-check`, and every function that takes or returns money says so in its JSDoc types. Cents and dollars are never the same type.
 - Build HTML with template literals, and pass every value that came from data through `escapeHtml()`.
+- Every amount, date and calculated value is marked where it's formatted, with `figureHtml()` or `markFigure()`, so staging's Edit panel never offers to reword one.
 - Wire events with `addEventListener`. No inline handlers, no `eval`, no `new Function`: the Content Security Policy forbids them.
 - Read and write storage only through the storage layer's functions, never IndexedDB directly from a page.
 - Lock, unlock and handle keys only through the crypto layer. Nothing else touches a key.

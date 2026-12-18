@@ -4,24 +4,39 @@
 /** Longest DNS label: a Preview's host is `<branch>-<worker>`. */
 const MAX_LABEL = 63;
 
+/** The staging bar's own files, served by the router. */
+export const BAR_FILES = ['bar.css', 'bar.js'];
+
 /**
  * @typedef {{ kind: 'home' }
  *   | { kind: 'redirect', location: string }
  *   | { kind: 'proxy', pr: number, rest: string }
+ *   | { kind: 'live', pr: number, rest: string }
+ *   | { kind: 'asset', file: string }
+ *   | { kind: 'app-asset', rest: string }
  *   | { kind: 'none' }} Route
  */
 
 /**
- * What a path on dev.numodash.com asks for.
+ * What a path on dev.numodash.com asks for: the start page at /, a PR's
+ * latest commit in /pr-N/, Live (what numodash.com runs) in /pr-N/live/, the
+ * bar's files in /_staging/, and Live's styles and fonts for the start page
+ * in /_staging/app/.
  * @param {string} pathname
  * @returns {Route}
  */
 export function routeOf(pathname) {
   if (pathname === '/') return { kind: 'home' };
+  const asset = /^\/_staging\/([a-z.]+)$/.exec(pathname);
+  if (asset) return BAR_FILES.includes(asset[1]) ? { kind: 'asset', file: asset[1] } : { kind: 'none' };
+  const appAsset = /^\/_staging\/app(\/(?:css|fonts)\/[A-Za-z0-9._-]+)$/.exec(pathname);
+  if (appAsset) return appAsset[1].includes('..') ? { kind: 'none' } : { kind: 'app-asset', rest: appAsset[1] };
   const match = /^\/pr-([1-9][0-9]{0,5})(\/.*)?$/.exec(pathname);
   if (!match) return { kind: 'none' };
   const pr = Number(match[1]);
   if (match[2] === undefined) return { kind: 'redirect', location: `/pr-${pr}/` };
+  if (match[2] === '/live') return { kind: 'redirect', location: `/pr-${pr}/live/` };
+  if (match[2].startsWith('/live/')) return { kind: 'live', pr, rest: match[2].slice('/live'.length) };
   return { kind: 'proxy', pr, rest: match[2] };
 }
 
@@ -57,18 +72,20 @@ export function previewUrl(host, rest, search) {
 }
 
 /**
- * Points a redirect from the Preview back into the PR's folder.
+ * Points a redirect from the Preview, or from Live, back into its folder:
+ * /pr-N for a PR number, or the folder given, such as /pr-N/live.
  * Redirects to any other host are left as they are.
  * @param {string} location
  * @param {string} host  the Preview's host
- * @param {number} pr
+ * @param {number | string} folder
  * @returns {string}
  */
-export function folderLocation(location, host, pr) {
-  if (location.startsWith('/') && !location.startsWith('//')) return `/pr-${pr}${location}`;
+export function folderLocation(location, host, folder) {
+  const prefix = typeof folder === 'number' ? `/pr-${folder}` : folder;
+  if (location.startsWith('/') && !location.startsWith('//')) return `${prefix}${location}`;
   try {
     const url = new URL(location);
-    if (url.host === host) return `/pr-${pr}${url.pathname}${url.search}${url.hash}`;
+    if (url.host === host) return `${prefix}${url.pathname}${url.search}${url.hash}`;
   } catch {
     // Relative to the current path: already inside the folder.
   }
