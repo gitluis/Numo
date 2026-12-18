@@ -1,0 +1,23 @@
+// Staging router: dev.numodash.com/pr-N/ shows pull request N's Preview of the
+// app. Deployed from master only.
+//
+// Secrets, set in the dashboard, never in the repo:
+//   WORKERS_SUBDOMAIN     the account's workers.dev subdomain
+//   ACCESS_CLIENT_ID      Access service token that lets the router through
+//   ACCESS_CLIENT_SECRET    to the Previews, which Access also guards
+//   GITHUB_TOKEN          read-only token for public repositories (rate limit)
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "staging-router",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "dev.numodash.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "REPO": "gitluis/numo",
+    "APP_WORKER": "app"
+  }
+}

@@ -7,6 +7,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? 'github' : 'list',
+  use: { baseURL: 'http://localhost:8000' },
+  // The app as `npm run serve` serves it locally.
+  webServer: {
+    command: 'node tools/serve.js',
+    url: 'http://localhost:8000',
+    reuseExistingServer: !process.env.CI,
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },

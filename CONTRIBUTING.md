@@ -44,7 +44,7 @@ Plus, when they fit: `design`, `accessibility`, `stacked`, `idea`.
 ## 3. Branches
 
 - Never commit directly to master. Never force-push a branch that has a PR.
-- **Name:** short kebab-case. Closing one issue: the issue number first, then a prefix, such as `12-fix-date-format`. Closing several: no number, such as `workflow-issue-forms`.
+- **Name:** short kebab-case, lowercase letters, digits and dashes, at most 59 characters, so `<branch>-app` fits one DNS label for its staging Preview. Closing one issue: the issue number first, then a prefix, such as `12-fix-date-format`. Closing several: no number, such as `workflow-issue-forms`.
 - **Prefix:** `fix-`, `feat-`, `enhance-`, `task-`, `test-`, `docs-`, `workflow-`, `data-`, usually matching the type label.
 - Never use random or auto-generated names.
 - Don't rename a branch that has a PR; GitHub closes the PR.

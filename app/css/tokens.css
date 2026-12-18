@@ -1,0 +1,108 @@
+/* Clarity design tokens, from the Design Reference (Foundations).
+   Every colour in the app comes from here: no hard-coded colours elsewhere. */
+:root {
+  /* Type */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --text-base: 14px;
+  --line-height: 1.5;
+
+  /* Surfaces */
+  --surface-page: #f6f7f9;
+  --surface-card: #ffffff;
+  --surface-raised: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --divider: #f1f5f9;
+  --border: #e5e8ec;
+  --border-strong: #d9dee5;
+  --scrim: rgb(15 23 42 / 0.35);
+
+  /* Text */
+  --text-heading: #0f172a;
+  --text-body: #334155;
+  --text-secondary: #475569;
+  --text-tertiary: #5d6a7e; /* lightest allowed */
+  --text-on-fill: #ffffff;
+
+  /* Accent (indigo) */
+  --accent: #4f46e5;
+  --accent-hover: #5b52ea;
+  --accent-strong: #3730a3;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+
+  /* Good (green) */
+  --good: #15803d;
+  --good-strong: #166534;
+  --good-dot: #16a34a;
+  --good-soft: #f0fdf4;
+  --good-border: #bbf7d0;
+
+  /* Warn (amber) */
+  --warn-mark: #d97706;
+  --warn: #b45309;
+  --warn-strong: #92400e;
+  --warn-soft: #fef3c7;
+  --warn-softer: #fffbeb;
+  --warn-border: #fde68a;
+
+  /* Danger (red) */
+  --danger-mark: #dc2626;
+  --danger: #b91c1c;
+  --danger-strong: #991b1b;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+
+  /* Chart series: the same on every page */
+  --series-income: #4f46e5;
+  --series-spending: #d97706;
+  --series-savings: #0d9488;
+  --series-debt: #dc2626;
+  --series-card-payments: #c2410c;
+  --series-neutral: #94a3b8;
+  --chart-grid: #eef1f4;
+
+  /* Categories */
+  --cat-housing: #4f46e5;
+  --cat-utilities: #0284c7;
+  --cat-groceries: #0d9488;
+  --cat-dining: #d97706;
+  --cat-transport: #7c3aed;
+  --cat-shopping: #be185d;
+  --cat-health: #15803d;
+  --cat-entertainment: #c2410c;
+  --cat-insurance: #3730a3;
+  --cat-debt: #dc2626;
+  --cat-travel: #0369a1;
+  --cat-software: #6d28d9;
+  --cat-cash: #94a3b8;
+
+  /* Transaction types: fill and text */
+  --type-income-fill: #f0fdf4;        --type-income-text: #166534;
+  --type-debit-fill: #fef2f2;         --type-debit-text: #991b1b;
+  --type-subscription-fill: #f5f3ff;  --type-subscription-text: #6d28d9;
+  --type-credit-fill: #f0f9ff;        --type-credit-text: #0369a1;
+  --type-transfer-out-fill: #fef3c7;  --type-transfer-out-text: #92400e;
+  --type-transfer-in-fill: #eef2ff;   --type-transfer-in-text: #3730a3;
+  --type-payment-fill: #f1f5f9;       --type-payment-text: #334155;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-tile: 14px;     /* KPI tiles, menus, popovers */
+  --radius-callout: 12px;
+  --radius-control: 10px;  /* buttons, inputs, icon buttons, segmented track */
+  --radius-segment: 7px;
+  --radius-round: 999px;   /* pills, chips, progress bars */
+  --shadow-float: 0 12px 32px rgb(15 23 42 / 0.14); /* menus, popovers, drawer */
+
+  /* Spacing */
+  --gap-grid: 16px;
+  --gap-section: 20px;
+  --page-max: 1200px;
+  --page-max-narrow: 1000px; /* Settings and Categories */
+  --page-pad: 32px;
+
+  /* Motion */
+  --fade-page: 0.2s;
+  --slide-drawer: 0.25s;
+}

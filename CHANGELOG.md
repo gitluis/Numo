@@ -2,6 +2,15 @@
 
 Every change is listed here, newest first. App changes get a version; other changes get a dated entry. Dates are in America/Puerto_Rico. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.0] — 2026-12-18
+
+### Added
+- The app's shell: the app bar with the Numo mark and the Accounts tab, a menu below 1000 wide, the page column and the shared drawer, in Clarity's colours, type and spacing.
+- A footer always in view: the name and version on numodash.com; the environment, the PR and the commit on staging and on a local checkout.
+- Hosting on Cloudflare Workers: production at numodash.com, and staging at dev.numodash.com, where /pr-N/ shows that PR's Preview. Both sit behind Cloudflare Access.
+- A strict Content Security Policy in the page, and headers that forbid framing and send no referrer.
+- `npm run serve` for local runs, and browser tests of the shell, including one that fails if the page requests anything outside the app and cdnjs.
+
 ## 2026-12-15 · #5
 
 - Set up the test tools: a type check of the JSDoc in plain JavaScript, logic tests with Node's test runner and browser tests with Playwright in Chromium and WebKit, all pinned to exact versions.
