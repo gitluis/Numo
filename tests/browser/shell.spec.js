@@ -117,3 +117,53 @@ test.describe('the outside-request check', () => {
     expect(outside.length).toBeGreaterThan(0);
   });
 });
+
+test.describe('the drawer keeps keyboard focus inside it', () => {
+  /** @param {import('@playwright/test').Page} page */
+  const openForm = async (page) => {
+    await page.goto('/');
+    await page.locator('.brand').focus();
+    await page.evaluate(async () => {
+      const path = '/js/drawer.js'; // a URL in the browser, not a file path here
+      /** @type {{ openDrawer(title: string): { body: HTMLElement, footer: HTMLElement } }} */
+      const drawer = await import(path);
+      const { body, footer } = drawer.openDrawer('Sample form');
+      body.innerHTML = '<input id="f-name" aria-label="Name"><select id="f-kind" aria-label="Kind"><option>A</option></select><textarea id="f-note" aria-label="Note"></textarea>';
+      footer.innerHTML = '<button id="f-cancel" type="button">Cancel</button><button id="f-save" type="button">Save</button>';
+    });
+    await expect(page.locator('.drawer-close')).toBeFocused();
+  };
+  const order = ['.drawer-close', '#f-name', '#f-kind', '#f-note', '#f-cancel', '#f-save'];
+
+  test('Tab moves through the drawer and wraps to the start', async ({ page }) => {
+    await openForm(page);
+    for (const selector of [...order.slice(1), order[0]]) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(selector)).toBeFocused();
+    }
+  });
+
+  test('Shift+Tab moves backwards and wraps to the end', async ({ page }) => {
+    await openForm(page);
+    for (const selector of [...order.slice(1)].reverse()) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.locator(selector)).toBeFocused();
+    }
+  });
+
+  test('nothing behind the drawer can take focus, and closing gives it back', async ({ page }) => {
+    await openForm(page);
+    for (const selector of ['.app-bar', '.page', '.app-footer']) {
+      await expect(page.locator(selector)).toHaveJSProperty('inert', true);
+    }
+    await page.locator('.nav-link').first().evaluate((el) => /** @type {HTMLElement} */ (el).focus());
+    await expect(page.locator('.nav-link').first()).not.toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.drawer')).toBeHidden();
+    await expect(page.locator('.brand')).toBeFocused();
+    for (const selector of ['.app-bar', '.page', '.app-footer']) {
+      await expect(page.locator(selector)).toHaveJSProperty('inert', false);
+    }
+  });
+});
