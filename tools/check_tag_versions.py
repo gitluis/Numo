@@ -34,15 +34,23 @@ def make_repo(tmp: Path, changelog: str, current: str = "0.1.0",
     (repo / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
     (repo / "CLAUDE.md").write_text(
         f"# CLAUDE.md\n\nCurrent version: v{current} — test\n", encoding="utf-8")
+    write_app_version(repo, current)
     sh(repo, "add", ".")
     sh(repo, "commit", "-q", "-m", subject)
     return repo
+
+
+def write_app_version(repo: Path, version: str) -> None:
+    config = repo / "app" / "js" / "config.js"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(f"export const APP_VERSION = '{version}';\n", encoding="utf-8")
 
 
 def commit(repo: Path, changelog: str, current: str, subject: str) -> None:
     (repo / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
     (repo / "CLAUDE.md").write_text(
         f"# CLAUDE.md\n\nCurrent version: v{current} — test\n", encoding="utf-8")
+    write_app_version(repo, current)
     sh(repo, "commit", "-qam", subject)
 
 
@@ -120,6 +128,16 @@ def claude_md_mismatch_fails(tmp):
     repo = make_repo(tmp, cl("## [0.2.0] — 2026-12-09"), current="0.1.0")
     ok, msg = outcome(repo)
     assert not ok and "mismatch" in msg, msg
+
+
+@case
+def app_version_mismatch_fails(tmp):
+    repo = make_repo(tmp, cl("## [0.1.0] — 2026-12-09"))
+    write_app_version(repo, "X.Y.Z")
+    sh(repo, "commit", "-qam", "Leave the app's version unset")
+    ok, msg = outcome(repo)
+    assert not ok and "app/js/config.js says X.Y.Z" in msg, msg
+    assert sh(repo, "tag") == "", "a mismatch must not be tagged"
 
 
 @case

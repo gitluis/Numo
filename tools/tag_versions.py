@@ -30,8 +30,9 @@ import sys
 from pathlib import Path
 
 # Files that hold the app's version, with a regex whose group 1 is the version.
-# Empty until the first Accounts PR decides where the app keeps its version.
-APP_VERSION_FILES: list[tuple[str, str]] = []
+APP_VERSION_FILES: list[tuple[str, str]] = [
+    ("app/js/config.js", r"APP_VERSION = '([^']*)'"),
+]
 
 VERSIONED = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\] — (\d{4}-\d{2}-\d{2})$")
 DATED = re.compile(r"^## (\d{4}-\d{2}-\d{2}) · #(\d+)$")

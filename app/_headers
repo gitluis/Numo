@@ -1,0 +1,8 @@
+# Response headers for every file the app serves when hosted.
+# The page's own Content-Security-Policy is in index.html; framing can only be
+# forbidden by a header, so frame-ancestors lives here.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
